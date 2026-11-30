@@ -28,8 +28,16 @@ const (
 	asyncRetryCount  = 360 // 30 minutes
 )
 
-// defaultParallelDownloads matches the Phrase API's global concurrency limit.
+// defaultParallelDownloads matches the Phrase API's default global concurrency limit.
+// Override per run with --concurrency (e.g. when a higher limit is set for the account).
 const defaultParallelDownloads = 8
+
+func parallelDownloadLimit(concurrency int) int {
+	if concurrency <= 0 {
+		return defaultParallelDownloads
+	}
+	return concurrency
+}
 
 var (
 	Config         *phrase.Config
@@ -43,6 +51,7 @@ type PullCommand struct {
 	Async              bool
 	Cache              bool
 	Parallel           bool
+	Concurrency        int
 }
 
 var Auth context.Context
@@ -105,13 +114,16 @@ func (cmd *PullCommand) Run(config *phrase.Config) error {
 		}
 	}
 
+	if cmd.Concurrency < 0 {
+		return fmt.Errorf("--concurrency must be a positive number, got %d", cmd.Concurrency)
+	}
 	if cmd.Parallel && cmd.Async {
 		print.Warn("--parallel is not supported with --async, ignoring parallel")
 	}
 	for _, target := range targets {
 		var err error
 		if cmd.Parallel && !cmd.Async {
-			err = target.PullParallel(client, cache)
+			err = target.PullParallel(client, cache, cmd.Concurrency)
 		} else {
 			err = target.Pull(client, cmd.Async, cache)
 		}
@@ -213,7 +225,7 @@ func (target *Target) DownloadAndWriteToFile(client *phrase.APIClient, localeFil
 	return target.downloadSynchronously(client, localeFile, localVarOptionals, cache)
 }
 
-func (target *Target) PullParallel(client *phrase.APIClient, cache *DownloadCache) error {
+func (target *Target) PullParallel(client *phrase.APIClient, cache *DownloadCache, concurrency int) error {
 	if err := target.CheckPreconditions(); err != nil {
 		return err
 	}
@@ -235,7 +247,7 @@ func (target *Target) PullParallel(client *phrase.APIClient, cache *DownloadCach
 	ctx, cancel := context.WithTimeout(context.Background(), timeoutInMinutes)
 	defer cancel()
 	g, ctx := errgroup.WithContext(ctx)
-	g.SetLimit(defaultParallelDownloads)
+	g.SetLimit(parallelDownloadLimit(concurrency))
 
 	for i, lf := range localeFiles {
 		g.Go(func() error {

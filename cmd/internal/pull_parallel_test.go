@@ -110,3 +110,20 @@ func TestCopyToDestination_CopiesFileContent(t *testing.T) {
 		t.Errorf("expected copied content, got %q", data)
 	}
 }
+
+func TestParallelDownloadLimit(t *testing.T) {
+	tests := []struct {
+		concurrency int
+		want        int
+	}{
+		{0, 8},
+		{-1, 8},
+		{2, 2},
+		{16, 16},
+	}
+	for _, tt := range tests {
+		if got := parallelDownloadLimit(tt.concurrency); got != tt.want {
+			t.Errorf("parallelDownloadLimit(%d) = %d, want %d", tt.concurrency, got, tt.want)
+		}
+	}
+}
