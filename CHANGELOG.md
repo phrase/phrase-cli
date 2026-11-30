@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.78.0](https://github.com/phrase/strings-openapi/compare/cli-v2.77.0...cli-v2.78.0) (2026-11-30)
+
+
+### Features
+
+* **CLI:** add --parallel and --concurrency flags to phrase push #STRINGS-5066 ([#1407](https://github.com/phrase/strings-openapi/issues/1407)) ([68fea89](https://github.com/phrase/strings-openapi/commit/68fea8982d2565e64c8b79f1fe1b5dc60d58bf09))
+
 ## [2.77.0](https://github.com/phrase/strings-openapi/compare/cli-v2.76.0...cli-v2.77.0) (2026-11-30)
 
 
