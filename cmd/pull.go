@@ -36,6 +36,6 @@ func initPull() {
 	AddFlag(pullCmd, "bool", "use-local-branch-name", "", "use local branch name", false)
 	AddFlag(pullCmd, "bool", "async", "a", "use asynchronous locale downloads (recommended for large number of keys)", false)
 	AddFlag(pullCmd, "bool", "cache", "", "cache ETags locally to skip unchanged downloads (sync mode only)", false)
-	AddFlag(pullCmd, "bool", "parallel", "p", "download locale files in parallel (max 4 concurrent requests)", false)
+	AddFlag(pullCmd, "bool", "parallel", "p", "download locale files in parallel (max 8 concurrent requests)", false)
 	params.BindPFlags(pullCmd.Flags())
 }

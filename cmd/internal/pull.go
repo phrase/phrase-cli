@@ -28,7 +28,8 @@ const (
 	asyncRetryCount  = 360 // 30 minutes
 )
 
-const maxParallelDownloads = 4 // Phrase API allows max 4 concurrent requests
+// defaultParallelDownloads matches the Phrase API's global concurrency limit.
+const defaultParallelDownloads = 8
 
 var (
 	Config         *phrase.Config
@@ -234,7 +235,7 @@ func (target *Target) PullParallel(client *phrase.APIClient, cache *DownloadCach
 	ctx, cancel := context.WithTimeout(context.Background(), timeoutInMinutes)
 	defer cancel()
 	g, ctx := errgroup.WithContext(ctx)
-	g.SetLimit(maxParallelDownloads)
+	g.SetLimit(defaultParallelDownloads)
 
 	for i, lf := range localeFiles {
 		g.Go(func() error {
