@@ -24,6 +24,8 @@ func initPush() {
 				Branch:             params.GetString("branch"),
 				UseLocalBranchName: params.GetBool("use-local-branch-name"),
 				Tag:                params.GetString("tag"),
+				Parallel:           params.GetBool("parallel"),
+				Concurrency:        int(params.GetInt64("concurrency")),
 			}
 			err := cmdPush.Run()
 			if err != nil {
@@ -38,5 +40,7 @@ func initPush() {
 	AddFlag(pushCmd, "string", "branch", "b", "branch", false)
 	AddFlag(pushCmd, "bool", "use-local-branch-name", "", "push from the branch with the name of your currently checked out branch (git or mercurial)", false)
 	AddFlag(pushCmd, "string", "tag", "", "Tag uploaded keys", false)
+	AddFlag(pushCmd, "bool", "parallel", "p", "upload locale files in parallel (default 8 concurrent requests, see --concurrency)", false)
+	AddFlag(pushCmd, "int", "concurrency", "", "number of concurrent uploads when using --parallel (default 8); values above your concurrency limit lead to 429 responses, which are retried with backoff", false)
 	params.BindPFlags(pushCmd.Flags())
 }
