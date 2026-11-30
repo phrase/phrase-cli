@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.77.0](https://github.com/phrase/strings-openapi/compare/cli-v2.76.0...cli-v2.77.0) (2026-11-30)
+
+
+### Features
+
+* **CLI:** add --concurrency flag to pull --parallel #STRINGS-5053 ([#1403](https://github.com/phrase/strings-openapi/issues/1403)) ([5342007](https://github.com/phrase/strings-openapi/commit/5342007693978a73cb2be282ec217dc59a4f1f7a))
+* **cli:** add skip_empty push config option #STRINGS-5035 ([#1401](https://github.com/phrase/strings-openapi/issues/1401)) ([1fcf08a](https://github.com/phrase/strings-openapi/commit/1fcf08a4cbbdf1fc23998f415dd7a63221782eca))
+* **CLI:** raise default pull --parallel concurrency to 8 #STRINGS-5052 ([#1402](https://github.com/phrase/strings-openapi/issues/1402)) ([280950d](https://github.com/phrase/strings-openapi/commit/280950dc338e39b37e8b1cd814ca78261bfe324c))
+
 ## [2.76.0](https://github.com/phrase/strings-openapi/compare/cli-v2.75.0...cli-v2.76.0) (2026-11-24)
 
 
