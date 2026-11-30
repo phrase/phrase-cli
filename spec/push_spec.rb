@@ -734,6 +734,52 @@ RSpec.describe "phrase push" do
     end
   end
 
+  describe "push with skip_empty config option" do
+    def config_with(skip_empty_line)
+      <<~YAML
+        phrase:
+          host: #{ENV.fetch("BASE_URL")}
+          project_id: "#{project_id}"
+          access_token: "#{token}"
+          push:
+        #{skip_empty_line}    sources:
+            - file: "#{@tmpdir}/locales/<locale_code>.yml"
+              params:
+                file_format: yml
+      YAML
+    end
+
+    before do
+      create_locale_file(File.join(@tmpdir, "locales", "en.yml"), en_content)
+      create_locale_file(File.join(@tmpdir, "locales", "de.yml"), "")
+    end
+
+    def upload_requests
+      mock_requests.select { |request| request["method"] == "POST" && request["path"].include?("/uploads") }
+    end
+
+    it "skips empty files when skip_empty is true" do
+      r = run_cli("push", config: config_with("    skip_empty: true\n"))
+
+      expect(r[:exit_code]).to eq(0)
+      expect(upload_requests.size).to eq(1)
+    end
+
+    it "uploads empty files when skip_empty is false" do
+      r = run_cli("push", config: config_with("    skip_empty: false\n"))
+
+      expect(r[:exit_code]).to eq(0)
+      expect(upload_requests.size).to eq(2)
+    end
+
+    it "uploads empty files when skip_empty is not set" do
+      r = run_cli("push", config: config_with(""))
+
+      expect(r[:exit_code]).to eq(0)
+      expect(upload_requests.size).to eq(2)
+    end
+  end
+
   describe "push with tag placeholder" do
     let(:config) do
       <<~YAML
