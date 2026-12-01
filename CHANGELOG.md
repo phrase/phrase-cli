@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.78.1](https://github.com/phrase/strings-openapi/compare/cli-v2.78.0...cli-v2.78.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **API:** allow empty translation content on create #STRINGS-3658 ([#1409](https://github.com/phrase/strings-openapi/issues/1409)) ([5fefe21](https://github.com/phrase/strings-openapi/commit/5fefe2154155e529c0958f9376990189b5c58a1f))
+
 ## [2.78.0](https://github.com/phrase/strings-openapi/compare/cli-v2.77.0...cli-v2.78.0) (2026-11-30)
 
 
