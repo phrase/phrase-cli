@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.79.0](https://github.com/phrase/strings-openapi/compare/cli-v2.78.1...cli-v2.79.0) (2026-12-03)
+
+
+### Features
+
+* **API:** Adjust job_template_locale properties ([#772](https://github.com/phrase/strings-openapi/issues/772)) ([5f0370f](https://github.com/phrase/strings-openapi/commit/5f0370f3e036bc8e60ef4645acb6c9194e0be8c3))
+* **CLI:** derive tags from file path slots on push and pull #STRINGS-5103 ([#1418](https://github.com/phrase/strings-openapi/issues/1418)) ([664bd4d](https://github.com/phrase/strings-openapi/commit/664bd4d0e993083c7715c198ea8cc22f0dd669ec))
+
 ## [2.78.1](https://github.com/phrase/strings-openapi/compare/cli-v2.78.0...cli-v2.78.1) (2026-12-01)
 
 
