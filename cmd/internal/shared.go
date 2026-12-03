@@ -266,3 +266,34 @@ func ApplyLocaleMapping(localeMapping map[string]string, remoteName string) stri
 	}
 	return remoteName
 }
+
+// RemoteTagNames returns the names of all non-system tags of a project branch.
+// A non-empty prefix is sent as the q filter, which the tags API matches as a name prefix.
+func RemoteTagNames(client *phrase.APIClient, projectID string, branch string, prefix string) ([]string, error) {
+	opts := phrase.TagsListOpts{
+		Page:              optional.NewInt32(1),
+		PerPage:           optional.NewInt32(100),
+		ExcludeSystemTags: optional.NewBool(true),
+	}
+	if branch != "" {
+		opts.Branch = optional.NewString(branch)
+	}
+	if prefix != "" {
+		opts.Q = optional.NewString(prefix)
+	}
+
+	names := []string{}
+	for {
+		tags, response, err := client.TagsApi.TagsList(Auth, projectID, &opts)
+		if err != nil {
+			return nil, err
+		}
+		for _, tag := range tags {
+			names = append(names, tag.Name)
+		}
+		if response.NextPage <= 0 {
+			return names, nil
+		}
+		opts.Page = optional.NewInt32(int32(response.NextPage))
+	}
+}

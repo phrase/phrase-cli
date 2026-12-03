@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"strings"
 
+	"github.com/antihax/optional"
 	"github.com/phrase/phrase-cli/cmd/internal/paths"
 	"github.com/phrase/phrase-cli/cmd/internal/placeholders"
 	"github.com/phrase/phrase-cli/cmd/internal/shared"
@@ -50,6 +52,7 @@ func (target *Target) CheckPreconditions() error {
 		containsDuplicatePlaceholders,
 		containsAmbiguousLocaleInformation,
 		containsInvalidTagInformation,
+		containsInvalidSlots,
 	}
 
 	for _, precondition := range preconditions {
@@ -104,6 +107,10 @@ func containsInvalidTagInformation(target *Target) error {
 	return nil
 }
 
+func containsInvalidSlots(target *Target) error {
+	return placeholders.ValidateSlots(target.File)
+}
+
 func (target *Target) localeForRemote() (*phrase.Locale, error) {
 	for _, locale := range target.RemoteLocales {
 		if locale.Id == target.GetLocaleID() || locale.Name == target.GetLocaleID() {
@@ -114,7 +121,16 @@ func (target *Target) localeForRemote() (*phrase.Locale, error) {
 }
 
 func (target *Target) ReplacePlaceholders(localeFile *LocaleFile) (string, error) {
-	absPath, err := filepath.Abs(target.File)
+	file := target.File
+	if placeholders.ContainsSlots(file) {
+		values, err := placeholders.SlotsFromTag(localeFile.Tag, file)
+		if err != nil {
+			return "", err
+		}
+		file = placeholders.FillSlots(file, values)
+	}
+
+	absPath, err := filepath.Abs(file)
 	if err != nil {
 		return "", err
 	}
@@ -122,6 +138,16 @@ func (target *Target) ReplacePlaceholders(localeFile *LocaleFile) (string, error
 	path := strings.Replace(absPath, "<locale_name>", ApplyLocaleMapping(target.LocaleMapping, localeFile.Name), -1)
 	path = strings.Replace(path, "<locale_code>", localeFile.Code, -1)
 	path = strings.Replace(path, "<tag>", localeFile.Tag, -1)
+	path = filepath.Clean(path)
+
+	// remote names (tags, locales) must not move the file out of the pattern's static directory
+	staticDirectory, err := filepath.Abs(placeholders.StaticPrefix(target.File))
+	if err != nil {
+		return "", err
+	}
+	if !strings.HasPrefix(path, strings.TrimSuffix(staticDirectory, string(filepath.Separator))+string(filepath.Separator)) {
+		return "", fmt.Errorf("refusing to write %q: it is outside of %q", path, staticDirectory)
+	}
 
 	return path, nil
 }
@@ -207,4 +233,73 @@ func TargetsFromConfig(config phrase.Config) (Targets, error) {
 	}
 
 	return validTargets, nil
+}
+
+// expandWildcardTags replaces tag entries containing "*" by the matching tags of the
+// project: tags: "*" is all tags, tags: "FILE.Auth__*" only those starting with FILE.Auth__.
+// With {slot} placeholders in the file pattern, omitting tags means all tags that
+// fit the slots (tags start with FILE.). Both need a <tag> or {slot} placeholder in the file pattern to know
+// where to write each tag. With slots, tags without the FILE. prefix or with the wrong slot count are left out.
+func (target *Target) expandWildcardTags(client *phrase.APIClient) error {
+	hasSlots := placeholders.ContainsSlots(target.File)
+	entries := target.GetTags()
+	switch {
+	case hasSlots && len(entries) == 0:
+		entries = []string{"*"}
+	case strings.Contains(strings.Join(entries, ","), "*"):
+	default:
+		return nil
+	}
+	if !placeholders.ContainsTagPlaceholder(target.File) && !hasSlots {
+		return fmt.Errorf("tags with \"*\" require a <tag> or {slot} placeholder in the file pattern %q", target.File)
+	}
+
+	// every tag derived from slots starts with the tag prefix, so the server can filter by it
+	prefix := ""
+	if hasSlots {
+		prefix = placeholders.TagPrefix
+	}
+	names, err := RemoteTagNames(client, target.ProjectID, target.GetBranch(), prefix)
+	if err != nil {
+		return err
+	}
+
+	expanded := []string{}
+	seen := map[string]bool{}
+	add := func(name string) {
+		if !seen[name] {
+			seen[name] = true
+			expanded = append(expanded, name)
+		}
+	}
+	for _, entry := range entries {
+		if !strings.Contains(entry, "*") {
+			add(entry)
+			continue
+		}
+		glob := regexp.MustCompile("^" + strings.ReplaceAll(regexp.QuoteMeta(entry), `\*`, ".*") + "$")
+		for _, name := range names {
+			if glob.MatchString(name) && target.tagFitsPattern(name) {
+				add(name)
+			}
+		}
+	}
+	if len(expanded) == 0 {
+		return fmt.Errorf("could not find any tags in project %q that match %q and fit the file pattern %q", target.ProjectID, strings.Join(entries, ","), target.File)
+	}
+
+	if target.Params == nil {
+		target.Params = &PullParams{}
+	}
+	target.Params.Tags = optional.NewString(strings.Join(expanded, ","))
+	target.Params.Tag = optional.EmptyString()
+	return nil
+}
+
+func (target *Target) tagFitsPattern(tag string) bool {
+	if !placeholders.ContainsSlots(target.File) {
+		return true
+	}
+	_, err := placeholders.SlotsFromTag(tag, target.File)
+	return err == nil
 }

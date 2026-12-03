@@ -467,7 +467,22 @@ func (source *Source) LocaleFiles() (LocaleFiles, error) {
 		}
 
 		localeFile := new(LocaleFile)
-		localeFile.fillFromPath(path, sourcePattern)
+		if placeholders.ContainsSlots(sourcePattern) {
+			match, err := placeholders.MatchSlots(path, sourcePattern)
+			if err != nil {
+				// e.g. ** matched no folder at all
+				continue
+			}
+			tag, err := match.Tag()
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", path, err)
+			}
+			localeFile.Tag = tag
+			localeFile.Name = match.Placeholders["locale_name"]
+			localeFile.Code = match.Placeholders["locale_code"]
+		} else {
+			localeFile.fillFromPath(path, sourcePattern)
+		}
 
 		// Apply reverse locale mapping (local → remote) if configured
 		localeFile.Name = ApplyLocaleMapping(source.LocaleMapping, localeFile.Name)

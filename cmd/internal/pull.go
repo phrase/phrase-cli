@@ -98,6 +98,10 @@ func (cmd *PullCommand) Run(config *phrase.Config) error {
 			return fmt.Errorf("Could not find any locales for project %q", target.ProjectID)
 		}
 		target.RemoteLocales = val
+
+		if err := target.expandWildcardTags(client); err != nil {
+			return err
+		}
 	}
 
 	var cache *DownloadCache
@@ -568,7 +572,7 @@ func (target *Target) LocaleFiles() (LocaleFiles, error) {
 func (target *Target) createLocaleFiles(remoteLocale *phrase.Locale) (LocaleFiles, error) {
 	files := []*LocaleFile{}
 	tags := target.GetTags()
-	if len(tags) > 0 && placeholders.ContainsTagPlaceholder(target.File) {
+	if len(tags) > 0 && (placeholders.ContainsTagPlaceholder(target.File) || placeholders.ContainsSlots(target.File)) {
 		for _, tag := range tags {
 			localeFile, err := createLocaleFile(target, remoteLocale, tag)
 			if err != nil {

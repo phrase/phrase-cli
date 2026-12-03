@@ -150,6 +150,10 @@ func (source *Source) CheckPreconditions() error {
 		return err
 	}
 
+	if err := placeholders.ValidateSlots(source.File); err != nil {
+		return err
+	}
+
 	duplicatedPlaceholders := []string{}
 	for _, name := range []string{"<locale_name>", "<locale_code>", "<tag>"} {
 		if strings.Count(source.File, name) > 1 {
