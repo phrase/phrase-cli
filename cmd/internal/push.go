@@ -361,6 +361,9 @@ func (sources Sources) PushParallel(client *phrase.APIClient, waitForResults boo
 	group.SetLimit(parallelDownloadLimit(concurrency))
 	for _, outcome := range outcomes {
 		group.Go(func() error {
+			// report each file as soon as it is done, so long runs show progress
+			defer func() { outcome.print(waitForResults) }()
+
 			upload, err := outcome.source.uploadFile(client, outcome.localeFile, branch, tag)
 			if err != nil {
 				outcome.errMsg = err.Error()
@@ -391,34 +394,12 @@ func (sources Sources) PushParallel(client *phrase.APIClient, waitForResults boo
 
 	noErrors := true
 	for _, outcome := range outcomes {
-		relPath := outcome.localeFile.RelPath()
-		switch {
-		case outcome.errMsg != "":
-			print.Failure("Failed to upload %s: %s", relPath, outcome.errMsg)
+		if outcome.errMsg != "" || (waitForResults && outcome.state != "success") {
 			noErrors = false
-			continue
-		case outcome.upload != nil:
+		}
+		if outcome.upload != nil {
 			pushResult := pushResults[sourceIndexes[outcome.source]]
 			pushResult.UploadIDs = append(pushResult.UploadIDs, outcome.upload.Id)
-		}
-
-		if !waitForResults {
-			print.NonBatchPrintf("Uploading %s... ", relPath)
-			outputUpload(outcome.upload)
-			continue
-		}
-
-		switch outcome.state {
-		case "success":
-			print.Success("Successfully uploaded and processed %s.", relPath)
-		case "error":
-			print.Failure("There was an error processing %s. Your changes were not saved online.", relPath)
-			print.NonBatchPrintf("More info at: %s\n", outcome.upload.Url)
-			noErrors = false
-		default:
-			print.Failure("Unexpected upload state %q for %s.", outcome.state, relPath)
-			print.NonBatchPrintf("More info at: %s\n", outcome.upload.Url)
-			noErrors = false
 		}
 	}
 
@@ -426,6 +407,27 @@ func (sources Sources) PushParallel(client *phrase.APIClient, waitForResults boo
 		return nil, errors.New("not all files were uploaded successfully")
 	}
 	return pushResults, nil
+}
+
+func (o *uploadOutcome) print(waitForResults bool) {
+	printMu.Lock()
+	defer printMu.Unlock()
+	relPath := o.localeFile.RelPath()
+	switch {
+	case o.errMsg != "":
+		print.Failure("Failed to upload %s: %s", relPath, o.errMsg)
+	case !waitForResults:
+		print.NonBatchPrintf("Uploading %s... ", relPath)
+		outputUpload(o.upload)
+	case o.state == "success":
+		print.Success("Successfully uploaded and processed %s.", relPath)
+	case o.state == "error":
+		print.Failure("There was an error processing %s. Your changes were not saved online.", relPath)
+		print.NonBatchPrintf("More info at: %s\n", o.upload.Url)
+	default:
+		print.Failure("Unexpected upload state %q for %s.", o.state, relPath)
+		print.NonBatchPrintf("More info at: %s\n", o.upload.Url)
+	}
 }
 
 func outputUpload(upload *phrase.Upload) {

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -202,11 +203,27 @@ func (target *Target) Pull(client *phrase.APIClient, async bool, cache *Download
 	return nil
 }
 
+// printMu keeps the output of concurrent workers from interleaving.
+var printMu sync.Mutex
+
 type downloadResult struct {
 	message     string
 	path        string
 	errMsg      string
 	notModified bool
+}
+
+func (r downloadResult) print() {
+	printMu.Lock()
+	defer printMu.Unlock()
+	switch {
+	case r.notModified && r.path != "":
+		print.Success("Not modified %s", r.path)
+	case r.path != "":
+		print.Success("Downloaded %s to %s", r.message, r.path)
+	case r.errMsg != "":
+		print.Failure("Failed %s", r.errMsg)
+	}
 }
 
 func (target *Target) DownloadAndWriteToFile(client *phrase.APIClient, localeFile *LocaleFile, async bool, cache *DownloadCache) error {
@@ -285,6 +302,8 @@ func (target *Target) PullParallel(client *phrase.APIClient, cache *DownloadCach
 			if ctx.Err() != nil {
 				return context.Cause(ctx)
 			}
+			// report each file as soon as it is done, so long runs show progress
+			defer func() { results[i].print() }()
 			defer func() { lastProgress.Store(time.Now().UnixNano()) }()
 
 			opts, err := target.buildDownloadOpts(lf)
@@ -335,21 +354,7 @@ func (target *Target) PullParallel(client *phrase.APIClient, cache *DownloadCach
 		})
 	}
 
-	waitErr := g.Wait()
-
-	// Print results in original order: successes and failures
-	for _, r := range results {
-		switch {
-		case r.notModified && r.path != "":
-			print.Success("Not modified %s", r.path)
-		case r.path != "":
-			print.Success("Downloaded %s to %s", r.message, r.path)
-		case r.errMsg != "":
-			print.Failure("Failed %s", r.errMsg)
-		}
-	}
-
-	return waitErr
+	return g.Wait()
 }
 
 // downloadLocale calls the locale download endpoint and retries transport
