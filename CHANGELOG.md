@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.80.0](https://github.com/phrase/strings-openapi/compare/cli-v2.79.0...cli-v2.80.0) (2026-12-04)
+
+
+### Features
+
+* **CLI:** show progress during pull/push --parallel #STRINGS-5160 ([#1428](https://github.com/phrase/strings-openapi/issues/1428)) ([a9f7c45](https://github.com/phrase/strings-openapi/commit/a9f7c45337e6e80c86b2e37a98f494d37c822e4d))
+
+
+### Bug Fixes
+
+* **CLI:** replace the 30 minute pull limit with an idle timeout ([#1427](https://github.com/phrase/strings-openapi/issues/1427)) ([8723853](https://github.com/phrase/strings-openapi/commit/8723853ac6610d26c816ebbfc9de8e12824f29d0))
+
 ## [2.79.0](https://github.com/phrase/strings-openapi/compare/cli-v2.78.1...cli-v2.79.0) (2026-12-03)
 
 
