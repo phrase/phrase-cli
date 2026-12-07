@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.81.0](https://github.com/phrase/strings-openapi/compare/cli-v2.80.0...cli-v2.81.0) (2026-12-07)
+
+
+### Features
+
+* **CLI:** pin a tag slot to one value, e.g. {extension=stringsdict} #STRINGS-5167 ([#1430](https://github.com/phrase/strings-openapi/issues/1430)) ([ccaafc8](https://github.com/phrase/strings-openapi/commit/ccaafc879e8b1db92e5dcd1f2b485ff435a0504d))
+
 ## [2.80.0](https://github.com/phrase/strings-openapi/compare/cli-v2.79.0...cli-v2.80.0) (2026-12-04)
 
 
