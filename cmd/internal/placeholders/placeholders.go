@@ -123,8 +123,8 @@ const (
 )
 
 var (
-	slotRegexp         = regexp.MustCompile(`\{([A-Za-z_][A-Za-z0-9_]*)\}`)
-	patternTokenRegexp = regexp.MustCompile(`<locale_name>|<locale_code>|<tag>|\{[A-Za-z_][A-Za-z0-9_]*\}|\*\*|\*`)
+	slotRegexp         = regexp.MustCompile(`\{([A-Za-z_][A-Za-z0-9_]*)(?:=([^{}/*<>=]+))?\}`)
+	patternTokenRegexp = regexp.MustCompile(`<locale_name>|<locale_code>|<tag>|\{[A-Za-z_][A-Za-z0-9_]*(?:=[^{}/*<>=]+)?\}|\*\*|\*`)
 )
 
 // A slot is a named part of a file pattern, written {name}. On push the values
@@ -132,8 +132,14 @@ var (
 // split again and the values are filled into the same pattern. A slot that is a
 // whole path segment ({module} in ./Modules/{module}/en.lproj/…) spans one or
 // more folders; any other slot ({name} in {name}.strings) stays within a segment.
+//
+// A slot can be pinned to one value, {extension=stringsdict}. It still becomes
+// a part of the tag, but it only matches that value: the pattern
+// {name}.{extension=stringsdict} only matches *.stringsdict files and, on pull,
+// only tags ending in "stringsdict".
 type slot struct {
 	name       string
+	value      string // pinned value, empty if the slot matches anything
 	start, end int
 	spansPath  bool
 }
@@ -146,11 +152,17 @@ func slotsOf(pattern string) []slot {
 	slots := []slot{}
 	for _, match := range slotRegexp.FindAllStringSubmatchIndex(pattern, -1) {
 		start, end := match[0], match[1]
+		value := ""
+		if match[4] >= 0 {
+			value = pattern[match[4]:match[5]]
+		}
 		slots = append(slots, slot{
-			name:      pattern[match[2]:match[3]],
-			start:     start,
-			end:       end,
-			spansPath: (start == 0 || pattern[start-1] == '/') && (end == len(pattern) || pattern[end] == '/'),
+			name:  pattern[match[2]:match[3]],
+			value: value,
+			start: start,
+			end:   end,
+			// a pinned slot is a single value and never spans folders
+			spansPath: value == "" && (start == 0 || pattern[start-1] == '/') && (end == len(pattern) || pattern[end] == '/'),
 		})
 	}
 	return slots
@@ -176,6 +188,14 @@ func ValidateSlots(pattern string) error {
 			return fmt.Errorf("{%s} can only occur once in a file pattern!", current.name)
 		}
 		names[current.name] = true
+		if current.value != "" {
+			if err := validateTagPart(current.value); err != nil {
+				return fmt.Errorf("{%s=%s} cannot be part of a tag: %s", current.name, current.value, err)
+			}
+			if strings.HasPrefix(current.value, "_") || strings.HasSuffix(current.value, "_") {
+				return fmt.Errorf("{%s=%s} cannot start or end with an underscore, it is next to the %q separator of a tag", current.name, current.value, tagSeparator)
+			}
+		}
 		if current.spansPath {
 			spanning++
 		}
@@ -196,6 +216,8 @@ func replaceSlotsWithGlob(pattern string) string {
 		replacement := "*"
 		if slots[i].spansPath {
 			replacement = "**"
+		} else if slots[i].value != "" {
+			replacement = slots[i].value
 		}
 		pattern = pattern[:slots[i].start] + replacement + pattern[slots[i].end:]
 	}
@@ -213,18 +235,26 @@ type SlotMatch struct {
 // Tag joins the slot values into a tag: Auth/Login + Widget becomes FILE.Auth__Login__Widget.
 var tagPartRegexp = regexp.MustCompile(`^[a-zA-Z0-9_\-.]+$`)
 
+// validateTagPart checks the rules that hold for every part of a tag.
+func validateTagPart(part string) error {
+	// the server turns every other character of a tag name into "_", which would break the round trip
+	if !tagPartRegexp.MatchString(part) {
+		return fmt.Errorf("%q contains characters other than letters, digits, \"_\", \"-\" and \".\", which tag names cannot hold", part)
+	}
+	if strings.Contains(part, tagSeparator) {
+		return fmt.Errorf("%q contains %q, which separates the parts of a tag", part, tagSeparator)
+	}
+	return nil
+}
+
 func (match SlotMatch) Tag() (string, error) {
 	parts := []string{}
 	for _, value := range match.Slots {
 		parts = append(parts, strings.Split(value, "/")...)
 	}
 	for i, part := range parts {
-		// the server turns every other character of a tag name into "_", which would break the round trip
-		if !tagPartRegexp.MatchString(part) {
-			return "", fmt.Errorf("%q contains characters other than letters, digits, \"_\", \"-\" and \".\", which tag names cannot hold", part)
-		}
-		if strings.Contains(part, tagSeparator) {
-			return "", fmt.Errorf("%q contains %q, which separates the parts of a tag", part, tagSeparator)
+		if err := validateTagPart(part); err != nil {
+			return "", err
 		}
 		// an underscore next to the separator would make "___" ambiguous when the tag is split again
 		if (i > 0 && strings.HasPrefix(part, "_")) || (i < len(parts)-1 && strings.HasSuffix(part, "_")) {
@@ -260,7 +290,9 @@ func MatchSlots(path, pattern string) (SlotMatch, error) {
 		default:
 			for _, current := range slots {
 				if current.start == token[0] {
-					if current.spansPath {
+					if current.value != "" {
+						fmt.Fprintf(&expression, "(?P<slot_%s>%s)", current.name, regexp.QuoteMeta(current.value))
+					} else if current.spansPath {
 						fmt.Fprintf(&expression, "(?P<slot_%s>[^/]+(?:/[^/]+)*?)", current.name)
 					} else {
 						fmt.Fprintf(&expression, "(?P<slot_%s>[^/]+?)", current.name)
@@ -334,6 +366,9 @@ func SlotsFromTag(tag, pattern string) ([]string, error) {
 			values[i] = strings.Join(parts[i:len(parts)-(len(slots)-1-i)], "/")
 		default:
 			values[i] = parts[len(parts)-(len(slots)-i)]
+		}
+		if slots[i].value != "" && values[i] != slots[i].value {
+			return nil, fmt.Errorf("tag %q does not fit pattern %q", tag, pattern)
 		}
 	}
 	return values, nil

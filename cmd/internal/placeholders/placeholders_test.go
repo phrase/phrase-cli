@@ -366,3 +366,75 @@ func TestMatchSlotsDottedNameNextToLocale(t *testing.T) {
 		}
 	}
 }
+
+func TestPinnedSlots(t *testing.T) {
+	stringsPattern := "./Modules/{module}/Strings/<locale_name>.lproj/{name}.{extension=strings}"
+	dictPattern := "./Modules/{module}/Strings/<locale_name>.lproj/{name}.{extension=stringsdict}"
+
+	for _, pattern := range []string{stringsPattern, dictPattern} {
+		if err := ValidateSlots(pattern); err != nil {
+			t.Errorf("%s: %v", pattern, err)
+		}
+	}
+
+	tags := map[string]string{}
+	for path, pattern := range map[string]string{
+		"Modules/A/B/Strings/en.lproj/Localizable.strings":     stringsPattern,
+		"Modules/A/B/Strings/en.lproj/Localizable.stringsdict": dictPattern,
+	} {
+		match, err := MatchSlots(path, pattern)
+		if err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		tag, err := match.Tag()
+		if err != nil {
+			t.Fatal(err)
+		}
+		tags[path] = tag
+	}
+	if tags["Modules/A/B/Strings/en.lproj/Localizable.strings"] != "FILE.A__B__Localizable__strings" ||
+		tags["Modules/A/B/Strings/en.lproj/Localizable.stringsdict"] != "FILE.A__B__Localizable__stringsdict" {
+		t.Errorf("tags = %v", tags)
+	}
+
+	// a pinned slot only matches its own extension
+	if _, err := MatchSlots("Modules/A/Strings/en.lproj/X.stringsdict", stringsPattern); err == nil {
+		t.Error("the strings pattern must not match a stringsdict file")
+	}
+	if _, err := MatchSlots("Modules/A/Strings/en.lproj/X.strings", dictPattern); err == nil {
+		t.Error("the stringsdict pattern must not match a strings file")
+	}
+
+	// on pull every pattern only fits its own tags, although {module} spans folders
+	for tag, fits := range map[string][2]bool{ // {fits strings pattern, fits stringsdict pattern}
+		"FILE.A__B__Localizable__strings":     {true, false},
+		"FILE.A__B__Localizable__stringsdict": {false, true},
+		"FILE.A__Localizable__strings":        {true, false},
+		"FILE.A__Localizable":                 {false, false},
+	} {
+		for i, pattern := range []string{stringsPattern, dictPattern} {
+			_, err := SlotsFromTag(tag, pattern)
+			if (err == nil) != fits[i] {
+				t.Errorf("tag %q, pattern %q: fits = %v, want %v", tag, pattern, err == nil, fits[i])
+			}
+		}
+	}
+	values, err := SlotsFromTag("FILE.A__B__Localizable__stringsdict", dictPattern)
+	if err != nil || FillSlots(dictPattern, values) != "./Modules/A/B/Strings/<locale_name>.lproj/Localizable.stringsdict" {
+		t.Errorf("filled = %q, %v", FillSlots(dictPattern, values), err)
+	}
+
+	if got := ToGlobbingPattern(dictPattern); got != "./Modules/**/Strings/*.lproj/*.stringsdict" {
+		t.Errorf("glob = %q", got)
+	}
+
+	for _, invalid := range []string{
+		"./{name}.{extension=a__b}",
+		"./{name}.{extension=a b}",
+		"./{name}.{extension=_a}",
+	} {
+		if err := ValidateSlots(invalid); err == nil {
+			t.Errorf("%s must be rejected", invalid)
+		}
+	}
+}

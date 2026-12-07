@@ -208,3 +208,34 @@ func TestReplacePlaceholdersStaysInStaticDirectory(t *testing.T) {
 		t.Errorf("pattern without static directory: %v", err)
 	}
 }
+
+func TestPinnedSlotTargetsShareOneProject(t *testing.T) {
+	remoteTags := []string{
+		"FILE.A__B__Localizable__strings",
+		"FILE.A__B__Localizable__stringsdict",
+		"FILE.A__Other__strings",
+	}
+	dictTarget := &Target{File: "./Modules/{module}/Strings/<locale_name>.lproj/{name}.{extension=stringsdict}"}
+	stringsTarget := &Target{File: "./Modules/{module}/Strings/<locale_name>.lproj/{name}.{extension=strings}"}
+
+	fitting := func(target *Target) []string {
+		got := []string{}
+		for _, tag := range remoteTags {
+			if target.tagFitsPattern(tag) {
+				got = append(got, tag)
+			}
+		}
+		return got
+	}
+	if got := fitting(dictTarget); len(got) != 1 || got[0] != "FILE.A__B__Localizable__stringsdict" {
+		t.Errorf("stringsdict target takes %v", got)
+	}
+	if got := fitting(stringsTarget); len(got) != 2 || got[0] != "FILE.A__B__Localizable__strings" || got[1] != "FILE.A__Other__strings" {
+		t.Errorf("strings target takes %v", got)
+	}
+
+	path, err := dictTarget.ReplacePlaceholders(&LocaleFile{Name: "en", Tag: "FILE.A__B__Localizable__stringsdict"})
+	if err != nil || !strings.HasSuffix(path, "/Modules/A/B/Strings/en.lproj/Localizable.stringsdict") {
+		t.Errorf("path = %q, %v", path, err)
+	}
+}
