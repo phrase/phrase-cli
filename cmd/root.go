@@ -139,7 +139,10 @@ func initConfig() {
 	}
 
 	if config.Debug {
-		fmt.Printf("%+v\n", config)
+		printable := *config
+		printable.Credentials.Token = shared.MaskSecret(printable.Credentials.Token)
+		printable.Credentials.TFAToken = shared.MaskSecret(printable.Credentials.TFAToken)
+		fmt.Printf("%+v\n", &printable)
 	}
 
 	Config = config

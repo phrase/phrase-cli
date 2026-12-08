@@ -173,7 +173,7 @@ func (cmd *InitCommand) selectProject() error {
 	projects := <-taskResult
 	if err := <-taskErr; err != nil {
 		if strings.Contains(err.Error(), "401") {
-			return fmt.Errorf("%s is not a valid access token. It may be revoked or missing the read or write scope. Please create a new token and try again.", cmd.Credentials.Token)
+			return fmt.Errorf("%s is not a valid access token. It may be revoked or missing the read or write scope. Please create a new token and try again.", shared.MaskSecret(cmd.Credentials.Token))
 		}
 		return err
 	}
@@ -233,7 +233,7 @@ func (cmd *InitCommand) newProject() error {
 	data, _, err := cmd.client.ProjectsApi.ProjectCreate(Auth, params, &phrase.ProjectCreateOpts{})
 	if err != nil {
 		if strings.Contains(err.Error(), "401") {
-			return fmt.Errorf("Your access token %s is not valid for the 'write' scope. Please create a new Access Token with read and write scope.", cmd.Credentials.Token)
+			return fmt.Errorf("Your access token %s is not valid for the 'write' scope. Please create a new Access Token with read and write scope.", shared.MaskSecret(cmd.Credentials.Token))
 		}
 		return err
 	}
