@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.82.0](https://github.com/phrase/strings-openapi/compare/cli-v2.81.0...cli-v2.82.0) (2026-12-08)
+
+
+### Features
+
+* **API:** add content_group_id to project endpoints #STRINGS-5083 ([#1432](https://github.com/phrase/strings-openapi/issues/1432)) ([7f32645](https://github.com/phrase/strings-openapi/commit/7f3264583deadb1826eb3530752d145cdfa9250f))
+
+
+### Bug Fixes
+
+* **CLI:** mask access token in debug output and init errors #STRINGS-5208 ([#1433](https://github.com/phrase/strings-openapi/issues/1433)) ([b930dce](https://github.com/phrase/strings-openapi/commit/b930dceaf1b3577985fc619f6538a326c4947120))
+
 ## [2.81.0](https://github.com/phrase/strings-openapi/compare/cli-v2.80.0...cli-v2.81.0) (2026-12-07)
 
 
