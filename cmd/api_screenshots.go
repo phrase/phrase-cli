@@ -107,8 +107,8 @@ func initScreenshotCreate() {
 	AddFlag(ScreenshotCreate, "*os.File", helpers.ToSnakeCase("Filename"), "", "Image file to upload. Accepted formats are JPEG (jpg/jpeg), GIF, and PNG. Maximum file size is 10 MB. Submitting an unsupported format or a file exceeding the size limit returns 422.", true)
 	AddFlag(ScreenshotCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(ScreenshotCreate, "string", helpers.ToSnakeCase("Branch"), "", "specify the branch to use", false)
-	AddFlag(ScreenshotCreate, "string", helpers.ToSnakeCase("Name"), "", "Display name for the screenshot. Must be unique within the project (case-insensitive). When omitted, the name is derived from the uploaded filename.", false)
-	AddFlag(ScreenshotCreate, "string", helpers.ToSnakeCase("Description"), "", "Optional free-text description of the screenshot.", false)
+	AddFlag(ScreenshotCreate, "string", helpers.ToSnakeCase("Name"), "", "Display name of the screenshot. Must be unique within the project (case-insensitive). When omitted, the name is derived from the uploaded filename.", false)
+	AddFlag(ScreenshotCreate, "string", helpers.ToSnakeCase("Description"), "", "Description of the screenshot. Optional.", false)
 
 	params.BindPFlags(ScreenshotCreate.Flags())
 }
@@ -257,7 +257,7 @@ func initScreenshotUpdate() {
 	var ScreenshotUpdate = &cobra.Command{
 		Use:   use,
 		Short: "Update a screenshot",
-		Long:  `Update an existing screenshot.`,
+		Long:  `Updates the name or description of an existing screenshot. Omitted fields stay unchanged. The image file and the screenshot markers cannot be changed through this endpoint; to replace the image, delete the screenshot and create a new one. The name must be unique within the project (case-insensitive). `,
 		Run: func(cmd *cobra.Command, args []string) {
 			auth := Auth()
 
