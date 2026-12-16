@@ -102,7 +102,7 @@ func initFigmaAttachmentDetachFromKey() {
 	var FigmaAttachmentDetachFromKey = &cobra.Command{
 		Use:   use,
 		Short: "Detach the Figma attachment from a key",
-		Long:  `Detach the Figma attachment from a key`,
+		Long:  `Detach the Figma attachment from a key.`,
 		Run: func(cmd *cobra.Command, args []string) {
 			auth := Auth()
 
