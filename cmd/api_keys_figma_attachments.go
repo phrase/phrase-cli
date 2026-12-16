@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -32,7 +33,7 @@ func initFigmaAttachmentAttachToKey() {
 	var FigmaAttachmentAttachToKey = &cobra.Command{
 		Use:   use,
 		Short: "Attach the Figma attachment to a key",
-		Long:  `Attach the Figma attachment to a key`,
+		Long:  `Attach the Figma attachment to a key.`,
 		Run: func(cmd *cobra.Command, args []string) {
 			auth := Auth()
 
@@ -53,17 +54,18 @@ func initFigmaAttachmentAttachToKey() {
 
 			figmaAttachmentId := params.GetString(helpers.ToSnakeCase("FigmaAttachmentId"))
 
-			id := params.GetString(helpers.ToSnakeCase("Id"))
-
+			var figmaAttachmentKeysCreateParameters api.FigmaAttachmentKeysCreateParameters
+			if err := json.Unmarshal([]byte(params.GetString("data")), &figmaAttachmentKeysCreateParameters); err != nil {
+				HandleError(err)
+			}
+			if Config.Debug {
+				fmt.Printf("%+v\n", figmaAttachmentKeysCreateParameters)
+			}
 			if params.IsSet(helpers.ToSnakeCase("xPhraseAppOTP")) {
 				localVarOptionals.XPhraseAppOTP = optional.NewString(params.GetString(helpers.ToSnakeCase("XPhraseAppOTP")))
 			}
 
-			if params.IsSet(helpers.ToSnakeCase("branch")) {
-				localVarOptionals.Branch = optional.NewString(params.GetString(helpers.ToSnakeCase("Branch")))
-			}
-
-			data, api_response, err := client.KeysFigmaAttachmentsApi.FigmaAttachmentAttachToKey(auth, projectId, figmaAttachmentId, id, &localVarOptionals)
+			data, api_response, err := client.KeysFigmaAttachmentsApi.FigmaAttachmentAttachToKey(auth, projectId, figmaAttachmentId, figmaAttachmentKeysCreateParameters, &localVarOptionals)
 
 			if err != nil {
 				switch castedError := err.(type) {
@@ -87,9 +89,8 @@ func initFigmaAttachmentAttachToKey() {
 	KeysFigmaAttachmentsApiCmd.AddCommand(FigmaAttachmentAttachToKey)
 	AddFlag(FigmaAttachmentAttachToKey, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(FigmaAttachmentAttachToKey, "string", helpers.ToSnakeCase("FigmaAttachmentId"), "", "Figma attachment ID", true)
-	AddFlag(FigmaAttachmentAttachToKey, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
+	AddFlag(FigmaAttachmentAttachToKey, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(FigmaAttachmentAttachToKey, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
-	AddFlag(FigmaAttachmentAttachToKey, "string", helpers.ToSnakeCase("Branch"), "", "specify the branch to use", false)
 
 	params.BindPFlags(FigmaAttachmentAttachToKey.Flags())
 }
