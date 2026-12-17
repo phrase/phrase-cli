@@ -131,6 +131,8 @@ func initScreenshotMarkerDelete() {
 
 			screenshotId := params.GetString(helpers.ToSnakeCase("ScreenshotId"))
 
+			id := params.GetString(helpers.ToSnakeCase("Id"))
+
 			if params.IsSet(helpers.ToSnakeCase("xPhraseAppOTP")) {
 				localVarOptionals.XPhraseAppOTP = optional.NewString(params.GetString(helpers.ToSnakeCase("XPhraseAppOTP")))
 			}
@@ -139,7 +141,7 @@ func initScreenshotMarkerDelete() {
 				localVarOptionals.Branch = optional.NewString(params.GetString(helpers.ToSnakeCase("Branch")))
 			}
 
-			data, api_response, err := client.ScreenshotMarkersApi.ScreenshotMarkerDelete(auth, projectId, screenshotId, &localVarOptionals)
+			data, api_response, err := client.ScreenshotMarkersApi.ScreenshotMarkerDelete(auth, projectId, screenshotId, id, &localVarOptionals)
 
 			if err != nil {
 				switch castedError := err.(type) {
@@ -163,6 +165,7 @@ func initScreenshotMarkerDelete() {
 	ScreenshotMarkersApiCmd.AddCommand(ScreenshotMarkerDelete)
 	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("ScreenshotId"), "", "Screenshot ID", true)
+	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("Branch"), "", "specify the branch to use", false)
 
@@ -271,6 +274,8 @@ func initScreenshotMarkerUpdate() {
 
 			screenshotId := params.GetString(helpers.ToSnakeCase("ScreenshotId"))
 
+			id := params.GetString(helpers.ToSnakeCase("Id"))
+
 			var screenshotMarkerUpdateParameters api.ScreenshotMarkerUpdateParameters
 			if err := json.Unmarshal([]byte(params.GetString("data")), &screenshotMarkerUpdateParameters); err != nil {
 				HandleError(err)
@@ -282,7 +287,7 @@ func initScreenshotMarkerUpdate() {
 				localVarOptionals.XPhraseAppOTP = optional.NewString(params.GetString(helpers.ToSnakeCase("XPhraseAppOTP")))
 			}
 
-			data, api_response, err := client.ScreenshotMarkersApi.ScreenshotMarkerUpdate(auth, projectId, screenshotId, screenshotMarkerUpdateParameters, &localVarOptionals)
+			data, api_response, err := client.ScreenshotMarkersApi.ScreenshotMarkerUpdate(auth, projectId, screenshotId, id, screenshotMarkerUpdateParameters, &localVarOptionals)
 
 			if err != nil {
 				switch castedError := err.(type) {
@@ -311,6 +316,7 @@ func initScreenshotMarkerUpdate() {
 	ScreenshotMarkersApiCmd.AddCommand(ScreenshotMarkerUpdate)
 	AddFlag(ScreenshotMarkerUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ScreenshotMarkerUpdate, "string", helpers.ToSnakeCase("ScreenshotId"), "", "Screenshot ID", true)
+	AddFlag(ScreenshotMarkerUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(ScreenshotMarkerUpdate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(ScreenshotMarkerUpdate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
