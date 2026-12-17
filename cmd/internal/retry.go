@@ -51,6 +51,18 @@ func retryTransient(fn func() (transient bool, err error)) error {
 	}
 }
 
+// isGatewayError reports whether status is a gateway error (502, 503, 504):
+// a proxy or load balancer in front of the API failed or timed out, so the
+// same request may well succeed on the next attempt. Other API errors are
+// returned to the caller without a retry.
+func isGatewayError(status int) bool {
+	switch status {
+	case http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	}
+	return false
+}
+
 // rateLimitTransport retries requests rejected with 429. Rate limit
 // rejections are retried once the window resets (X-Rate-Limit-Reset), anything
 // else, e.g. the global concurrency limit, with exponential backoff.

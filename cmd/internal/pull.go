@@ -359,8 +359,8 @@ func (target *Target) PullParallel(client *phrase.APIClient, cache *DownloadCach
 
 // downloadLocale calls the locale download endpoint and retries transport
 // errors, e.g. an HTTP/2 stream reset by an intermediary while reading the
-// body. API errors, including 304 and rate limiting, are returned to the
-// caller unchanged.
+// body, and gateway errors (502, 503, 504). Other API errors, including 304
+// and rate limiting, are returned to the caller unchanged.
 func downloadLocale(client *phrase.APIClient, projectID string, localeID string, opts *phrase.LocaleDownloadOpts) (*os.File, *phrase.APIResponse, error) {
 	var file *os.File
 	var response *phrase.APIResponse
@@ -368,7 +368,10 @@ func downloadLocale(client *phrase.APIClient, projectID string, localeID string,
 		var err error
 		file, response, err = client.LocalesApi.LocaleDownload(Auth, projectID, localeID, opts)
 		var apiErr phrase.GenericOpenAPIError
-		return !errors.As(err, &apiErr), err
+		if errors.As(err, &apiErr) {
+			return response != nil && isGatewayError(response.StatusCode), err
+		}
+		return true, err
 	})
 	return file, response, err
 }
@@ -511,7 +514,7 @@ func downloadExportedLocale(url string, localName string) error {
 		}
 		defer response.Body.Close()
 		if response.StatusCode >= 300 {
-			return false, fmt.Errorf("downloading exported file failed: %s", response.Status)
+			return isGatewayError(response.StatusCode), fmt.Errorf("downloading exported file failed: %s", response.Status)
 		}
 		// Read the whole body first so a failed attempt never leaves a partial file.
 		data, err := io.ReadAll(response.Body)
