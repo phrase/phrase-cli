@@ -565,7 +565,7 @@ func initAutomationsList() {
 	AddFlag(AutomationsList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(AutomationsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
-	AddFlag(AutomationsList, "int32", helpers.ToSnakeCase("PerPage"), "", "Limit on the number of objects to be returned, between 1 and 100. 25 by default", false)
+	AddFlag(AutomationsList, "int32", helpers.ToSnakeCase("PerPage"), "", "Limit on the number of objects to be returned, between 1 and 100. 10 by default", false)
 
 	params.BindPFlags(AutomationsList.Flags())
 }
