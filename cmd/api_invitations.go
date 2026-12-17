@@ -302,7 +302,7 @@ func initInvitationUpdate() {
 	var InvitationUpdate = &cobra.Command{
 		Use:   use,
 		Short: "Update an invitation",
-		Long:  `Update an existing invitation (must not be accepted yet). The &#x60;email&#x60; cannot be updated. Developers and translators need &#x60;project_ids&#x60; and &#x60;locale_ids&#x60; assigned to access them. Access token scope must include &#x60;team.manage&#x60;.`,
+		Long:  `Update an existing invitation (must not be accepted yet). The &#x60;email&#x60; cannot be updated. Developers and translators need &#x60;project_ids&#x60; and &#x60;locale_ids&#x60; assigned to access them. Access token scope must include &#x60;team.manage&#x60;.  When &#x60;team_ids&#x60;, &#x60;space_ids&#x60; or &#x60;project_ids&#x60; are sent, the caller must be allowed to manage every team, space or project that is added to or removed from the invitation. Items that stay unchanged are not checked. If the caller may not manage one of them, the request returns &#x60;422&#x60; with an error on that field (&#x60;team_ids&#x60;, &#x60;space_ids&#x60; or &#x60;project_ids&#x60;). `,
 		Run: func(cmd *cobra.Command, args []string) {
 			auth := Auth()
 
