@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.83.0](https://github.com/phrase/strings-openapi/compare/cli-v2.82.0...cli-v2.83.0) (2026-12-18)
+
+
+### Features
+
+* **API:** add access_token field to repo sync update ([#1442](https://github.com/phrase/strings-openapi/issues/1442)) ([7a0cde6](https://github.com/phrase/strings-openapi/commit/7a0cde6d3dc36f402d34b0a2f71e125aeb93096a))
+* **CLI:** support Phrase Platform auth (service accounts, API token exchange) #STRINGS-5389 ([#1471](https://github.com/phrase/strings-openapi/issues/1471)) ([7545b23](https://github.com/phrase/strings-openapi/commit/7545b233d62a8ad585e1302deabfc54a08882ff3))
+
+
+### Bug Fixes
+
+* **API:** correct automation path parameters and align automation schemas ([#1457](https://github.com/phrase/strings-openapi/issues/1457)) ([820374b](https://github.com/phrase/strings-openapi/commit/820374b7181f2a71d68f6387782bd79a6900cb06))
+* **API:** correct screenshot marker update/delete paths and marker schema ([#1456](https://github.com/phrase/strings-openapi/issues/1456)) ([6ad7f4f](https://github.com/phrase/strings-openapi/commit/6ad7f4f7e8e999cb21a21254432c8a52a691dcc8))
+* **API:** improve patch /projects/{project_id}/screenshots/{id} documentation ([#1190](https://github.com/phrase/strings-openapi/issues/1190)) ([bf1e10b](https://github.com/phrase/strings-openapi/commit/bf1e10b8043e166208a70946d4f4cd19761fa0a5))
+* **API:** improve post /projects/{project_id}/figma_attachments/{figma_attachment_id}/keys documentation ([#1184](https://github.com/phrase/strings-openapi/issues/1184)) ([2ddd3fe](https://github.com/phrase/strings-openapi/commit/2ddd3fe8cbfc8893886d87c2e863cfa918b32113))
+* **CLI:** retry locale downloads on gateway errors ([#1451](https://github.com/phrase/strings-openapi/issues/1451)) ([2e357bd](https://github.com/phrase/strings-openapi/commit/2e357bd20d948539b04862f2ca6e2f84a0641c6d))
+
 ## [2.82.0](https://github.com/phrase/strings-openapi/compare/cli-v2.81.0...cli-v2.82.0) (2026-12-08)
 
 
