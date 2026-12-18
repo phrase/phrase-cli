@@ -57,6 +57,8 @@ func init() {
 	viper.BindPFlag("tfa", rootCmd.PersistentFlags().Lookup("tfa"))
 	viper.SetDefault("tfa", false)
 
+	rootCmd.PersistentFlags().BoolVarP(&shared.Platform, "platform", "", false, "exchange the access token (a Phrase Platform API token) for a JWT; service accounts use PHRASE_CLIENT_ID and PHRASE_CLIENT_SECRET")
+
 	rootCmd.PersistentFlags().BoolVarP(&shared.BatchMode, "batch", "B", false, "batch mode: no interactivity, no warnings, only JSON output")
 	viper.BindPFlag("batch", rootCmd.PersistentFlags().Lookup("batch"))
 	viper.SetDefault("batch", false)
@@ -149,6 +151,11 @@ func initConfig() {
 }
 
 func Auth() context.Context {
+	if ctx, err := shared.PlatformContext(Config.Credentials.Host, Config.Credentials.Token); err != nil {
+		HandleError(err)
+	} else if ctx != nil {
+		return ctx
+	}
 	if Config.Credentials.Token != "" {
 		return context.WithValue(context.Background(), api.ContextAPIKey, api.APIKey{
 			Key:    Config.Credentials.Token,

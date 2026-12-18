@@ -69,6 +69,22 @@ Commands that need to read the config file and write locale files can mount a di
 
 You can also use the docker image as base for more complex images.
 
+#### Phrase Platform authentication
+
+Besides Strings access tokens, the CLI can authenticate with [Phrase Platform](https://developers.phrase.com/en/api/platform/authentication) credentials. They are exchanged for a short-lived JWT once per run.
+
+```bash
+# Service account (OAuth client credentials), e.g. in CI
+export PHRASE_CLIENT_ID=...
+export PHRASE_CLIENT_SECRET=...
+phrase pull
+
+# Platform API token
+phrase pull --platform --access_token $PLATFORM_API_TOKEN
+```
+
+The datacenter (EU/US) is derived from `host`; set `PHRASE_TOKEN_URL` to override the token endpoint.
+
 #### 6. More
 
 To see a list of all available commands, simply execute:

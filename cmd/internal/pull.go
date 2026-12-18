@@ -18,6 +18,7 @@ import (
 	"github.com/phrase/phrase-cli/cmd/internal/paths"
 	"github.com/phrase/phrase-cli/cmd/internal/placeholders"
 	"github.com/phrase/phrase-cli/cmd/internal/print"
+	"github.com/phrase/phrase-cli/cmd/internal/shared"
 
 	"github.com/antihax/optional"
 	"github.com/phrase/phrase-go/v4"
@@ -145,10 +146,19 @@ func (cmd *PullCommand) Run(config *phrase.Config) error {
 }
 
 func newClient() *phrase.APIClient {
-	Auth = context.WithValue(context.Background(), phrase.ContextAPIKey, phrase.APIKey{
-		Key:    Config.Credentials.Token,
-		Prefix: "token",
-	})
+	platformAuth, err := shared.PlatformContext(Config.Credentials.Host, Config.Credentials.Token)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if platformAuth != nil {
+		Auth = platformAuth
+	} else {
+		Auth = context.WithValue(context.Background(), phrase.ContextAPIKey, phrase.APIKey{
+			Key:    Config.Credentials.Token,
+			Prefix: "token",
+		})
+	}
 
 	cfg := phrase.NewConfiguration()
 	cfg.SetUserAgent(Config.UserAgent)
@@ -506,7 +516,11 @@ func downloadExportedLocale(url string, localName string) error {
 	if err != nil {
 		return err
 	}
-	request.Header.Set("Authorization", "Bearer "+Config.Credentials.Token)
+	bearer := Config.Credentials.Token
+	if jwt, ok := Auth.Value(phrase.ContextAccessToken).(string); ok {
+		bearer = jwt
+	}
+	request.Header.Set("Authorization", "Bearer "+bearer)
 	return retryTransient(func() (bool, error) {
 		response, err := http.DefaultClient.Do(request)
 		if err != nil {
