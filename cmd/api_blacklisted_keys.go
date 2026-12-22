@@ -93,6 +93,7 @@ func initBlacklistedKeyCreate() {
 	}
 
 	BlacklistedKeysApiCmd.AddCommand(BlacklistedKeyCreate)
+
 	AddFlag(BlacklistedKeyCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BlacklistedKeyCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(BlacklistedKeyCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -154,6 +155,7 @@ func initBlacklistedKeyDelete() {
 	}
 
 	BlacklistedKeysApiCmd.AddCommand(BlacklistedKeyDelete)
+
 	AddFlag(BlacklistedKeyDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BlacklistedKeyDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(BlacklistedKeyDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -220,6 +222,7 @@ func initBlacklistedKeyShow() {
 	}
 
 	BlacklistedKeysApiCmd.AddCommand(BlacklistedKeyShow)
+
 	AddFlag(BlacklistedKeyShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BlacklistedKeyShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(BlacklistedKeyShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -293,6 +296,7 @@ func initBlacklistedKeyUpdate() {
 	}
 
 	BlacklistedKeysApiCmd.AddCommand(BlacklistedKeyUpdate)
+
 	AddFlag(BlacklistedKeyUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BlacklistedKeyUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(BlacklistedKeyUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -343,6 +347,46 @@ func initBlacklistedKeysList() {
 				localVarOptionals.Branch = optional.NewString(params.GetString(helpers.ToSnakeCase("Branch")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.BlacklistedKey{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.BlacklistedKeysApi.BlacklistedKeysList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.BlacklistedKeysApi.BlacklistedKeysList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -370,6 +414,8 @@ func initBlacklistedKeysList() {
 	}
 
 	BlacklistedKeysApiCmd.AddCommand(BlacklistedKeysList)
+	AddFlag(BlacklistedKeysList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(BlacklistedKeysList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BlacklistedKeysList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(BlacklistedKeysList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

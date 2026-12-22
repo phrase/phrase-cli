@@ -91,6 +91,7 @@ func initProjectCreate() {
 	}
 
 	ProjectsApiCmd.AddCommand(ProjectCreate)
+
 	AddFlag(ProjectCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(ProjectCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
@@ -149,6 +150,7 @@ func initProjectDelete() {
 	}
 
 	ProjectsApiCmd.AddCommand(ProjectDelete)
+
 	AddFlag(ProjectDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(ProjectDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
@@ -212,6 +214,7 @@ func initProjectShow() {
 	}
 
 	ProjectsApiCmd.AddCommand(ProjectShow)
+
 	AddFlag(ProjectShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(ProjectShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
@@ -282,6 +285,7 @@ func initProjectUpdate() {
 	}
 
 	ProjectsApiCmd.AddCommand(ProjectUpdate)
+
 	AddFlag(ProjectUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(ProjectUpdate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(ProjectUpdate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -347,6 +351,46 @@ func initProjectsList() {
 				localVarOptionals.Q = optional.NewString(params.GetString(helpers.ToSnakeCase("Q")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Project{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.ProjectsApi.ProjectsList(auth, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.ProjectsApi.ProjectsList(auth, &localVarOptionals)
 
 			if err != nil {
@@ -374,6 +418,8 @@ func initProjectsList() {
 	}
 
 	ProjectsApiCmd.AddCommand(ProjectsList)
+	AddFlag(ProjectsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(ProjectsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(ProjectsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
 	AddFlag(ProjectsList, "int32", helpers.ToSnakeCase("PerPage"), "", "Limit on the number of objects to be returned, between 1 and 100. 25 by default", false)

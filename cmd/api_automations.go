@@ -91,6 +91,7 @@ func initAutomationActivate() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationActivate)
+
 	AddFlag(AutomationActivate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationActivate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AutomationActivate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -162,6 +163,7 @@ func initAutomationCreate() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationCreate)
+
 	AddFlag(AutomationCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(AutomationCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -228,6 +230,7 @@ func initAutomationDeactivate() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationDeactivate)
+
 	AddFlag(AutomationDeactivate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationDeactivate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AutomationDeactivate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -289,6 +292,7 @@ func initAutomationDelete() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationDelete)
+
 	AddFlag(AutomationDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AutomationDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -355,6 +359,7 @@ func initAutomationShow() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationShow)
+
 	AddFlag(AutomationShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AutomationShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -416,6 +421,7 @@ func initAutomationTrigger() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationTrigger)
+
 	AddFlag(AutomationTrigger, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationTrigger, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AutomationTrigger, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -489,6 +495,7 @@ func initAutomationUpdate() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationUpdate)
+
 	AddFlag(AutomationUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AutomationUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -535,6 +542,46 @@ func initAutomationsList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Automation{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.AutomationsApi.AutomationsList(auth, accountId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.AutomationsApi.AutomationsList(auth, accountId, &localVarOptionals)
 
 			if err != nil {
@@ -562,6 +609,8 @@ func initAutomationsList() {
 	}
 
 	AutomationsApiCmd.AddCommand(AutomationsList)
+	AddFlag(AutomationsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(AutomationsList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(AutomationsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

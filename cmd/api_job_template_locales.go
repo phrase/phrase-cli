@@ -89,6 +89,7 @@ func initJobTemplateLocaleDelete() {
 	}
 
 	JobTemplateLocalesApiCmd.AddCommand(JobTemplateLocaleDelete)
+
 	AddFlag(JobTemplateLocaleDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobTemplateLocaleDelete, "string", helpers.ToSnakeCase("JobTemplateId"), "", "Job Template ID", true)
 	AddFlag(JobTemplateLocaleDelete, "string", helpers.ToSnakeCase("JobTemplateLocaleId"), "", "Job Template Locale ID", true)
@@ -163,6 +164,7 @@ func initJobTemplateLocaleShow() {
 	}
 
 	JobTemplateLocalesApiCmd.AddCommand(JobTemplateLocaleShow)
+
 	AddFlag(JobTemplateLocaleShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobTemplateLocaleShow, "string", helpers.ToSnakeCase("JobTemplateId"), "", "Job Template ID", true)
 	AddFlag(JobTemplateLocaleShow, "string", helpers.ToSnakeCase("JobTemplateLocaleId"), "", "Job Template Locale ID", true)
@@ -240,6 +242,7 @@ func initJobTemplateLocaleUpdate() {
 	}
 
 	JobTemplateLocalesApiCmd.AddCommand(JobTemplateLocaleUpdate)
+
 	AddFlag(JobTemplateLocaleUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobTemplateLocaleUpdate, "string", helpers.ToSnakeCase("JobTemplateId"), "", "Job Template ID", true)
 	AddFlag(JobTemplateLocaleUpdate, "string", helpers.ToSnakeCase("JobTemplateLocaleId"), "", "Job Template Locale ID", true)
@@ -315,6 +318,7 @@ func initJobTemplateLocalesCreate() {
 	}
 
 	JobTemplateLocalesApiCmd.AddCommand(JobTemplateLocalesCreate)
+
 	AddFlag(JobTemplateLocalesCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobTemplateLocalesCreate, "string", helpers.ToSnakeCase("JobTemplateId"), "", "Job Template ID", true)
 	AddFlag(JobTemplateLocalesCreate, "string", "data", "d", "payload in JSON format", true)
@@ -367,6 +371,46 @@ func initJobTemplateLocalesList() {
 				localVarOptionals.Branch = optional.NewString(params.GetString(helpers.ToSnakeCase("Branch")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.JobTemplateLocales{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.JobTemplateLocalesApi.JobTemplateLocalesList(auth, projectId, jobTemplateId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.JobTemplateLocalesApi.JobTemplateLocalesList(auth, projectId, jobTemplateId, &localVarOptionals)
 
 			if err != nil {
@@ -394,6 +438,8 @@ func initJobTemplateLocalesList() {
 	}
 
 	JobTemplateLocalesApiCmd.AddCommand(JobTemplateLocalesList)
+	AddFlag(JobTemplateLocalesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(JobTemplateLocalesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobTemplateLocalesList, "string", helpers.ToSnakeCase("JobTemplateId"), "", "Job Template ID", true)
 	AddFlag(JobTemplateLocalesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

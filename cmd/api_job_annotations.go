@@ -90,6 +90,7 @@ func initJobAnnotationDelete() {
 	}
 
 	JobAnnotationsApiCmd.AddCommand(JobAnnotationDelete)
+
 	AddFlag(JobAnnotationDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobAnnotationDelete, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobAnnotationDelete, "string", helpers.ToSnakeCase("Id"), "", "Name of the annotation to delete.", true)
@@ -167,6 +168,7 @@ func initJobAnnotationUpdate() {
 	}
 
 	JobAnnotationsApiCmd.AddCommand(JobAnnotationUpdate)
+
 	AddFlag(JobAnnotationUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobAnnotationUpdate, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobAnnotationUpdate, "string", helpers.ToSnakeCase("Id"), "", "Name of the annotation to set or update.", true)
@@ -239,6 +241,7 @@ func initJobAnnotationsList() {
 	}
 
 	JobAnnotationsApiCmd.AddCommand(JobAnnotationsList)
+
 	AddFlag(JobAnnotationsList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobAnnotationsList, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobAnnotationsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -309,6 +312,7 @@ func initJobLocaleAnnotationDelete() {
 	}
 
 	JobAnnotationsApiCmd.AddCommand(JobLocaleAnnotationDelete)
+
 	AddFlag(JobLocaleAnnotationDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleAnnotationDelete, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleAnnotationDelete, "string", helpers.ToSnakeCase("JobLocaleId"), "", "Job Locale ID", true)
@@ -389,6 +393,7 @@ func initJobLocaleAnnotationUpdate() {
 	}
 
 	JobAnnotationsApiCmd.AddCommand(JobLocaleAnnotationUpdate)
+
 	AddFlag(JobLocaleAnnotationUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleAnnotationUpdate, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleAnnotationUpdate, "string", helpers.ToSnakeCase("JobLocaleId"), "", "Job Locale ID", true)
@@ -464,6 +469,7 @@ func initJobLocaleAnnotationsList() {
 	}
 
 	JobAnnotationsApiCmd.AddCommand(JobLocaleAnnotationsList)
+
 	AddFlag(JobLocaleAnnotationsList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleAnnotationsList, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleAnnotationsList, "string", helpers.ToSnakeCase("JobLocaleId"), "", "Job Locale ID", true)

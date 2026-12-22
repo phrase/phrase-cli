@@ -87,6 +87,7 @@ func initKeyFormatAnnotationsList() {
 	}
 
 	KeyFormatAnnotationsApiCmd.AddCommand(KeyFormatAnnotationsList)
+
 	AddFlag(KeyFormatAnnotationsList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyFormatAnnotationsList, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(KeyFormatAnnotationsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

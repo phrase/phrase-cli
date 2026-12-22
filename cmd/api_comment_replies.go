@@ -94,6 +94,46 @@ func initRepliesList() {
 				localVarOptionals.Order = optional.NewString(params.GetString(helpers.ToSnakeCase("Order")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Comment{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.CommentRepliesApi.RepliesList(auth, projectId, keyId, commentId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.CommentRepliesApi.RepliesList(auth, projectId, keyId, commentId, &localVarOptionals)
 
 			if err != nil {
@@ -121,6 +161,8 @@ func initRepliesList() {
 	}
 
 	CommentRepliesApiCmd.AddCommand(RepliesList)
+	AddFlag(RepliesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(RepliesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(RepliesList, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(RepliesList, "string", helpers.ToSnakeCase("CommentId"), "", "Comment ID", true)
@@ -203,6 +245,7 @@ func initReplyCreate() {
 	}
 
 	CommentRepliesApiCmd.AddCommand(ReplyCreate)
+
 	AddFlag(ReplyCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ReplyCreate, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(ReplyCreate, "string", helpers.ToSnakeCase("CommentId"), "", "Comment ID", true)
@@ -274,6 +317,7 @@ func initReplyDelete() {
 	}
 
 	CommentRepliesApiCmd.AddCommand(ReplyDelete)
+
 	AddFlag(ReplyDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ReplyDelete, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(ReplyDelete, "string", helpers.ToSnakeCase("CommentId"), "", "Comment ID", true)
@@ -346,6 +390,7 @@ func initReplyMarkAsRead() {
 	}
 
 	CommentRepliesApiCmd.AddCommand(ReplyMarkAsRead)
+
 	AddFlag(ReplyMarkAsRead, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ReplyMarkAsRead, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(ReplyMarkAsRead, "string", helpers.ToSnakeCase("CommentId"), "", "Comment ID", true)
@@ -418,6 +463,7 @@ func initReplyMarkAsUnread() {
 	}
 
 	CommentRepliesApiCmd.AddCommand(ReplyMarkAsUnread)
+
 	AddFlag(ReplyMarkAsUnread, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ReplyMarkAsUnread, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(ReplyMarkAsUnread, "string", helpers.ToSnakeCase("CommentId"), "", "Comment ID", true)
@@ -495,6 +541,7 @@ func initReplyShow() {
 	}
 
 	CommentRepliesApiCmd.AddCommand(ReplyShow)
+
 	AddFlag(ReplyShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ReplyShow, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(ReplyShow, "string", helpers.ToSnakeCase("CommentId"), "", "Comment ID", true)

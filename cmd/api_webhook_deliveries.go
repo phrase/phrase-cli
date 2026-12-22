@@ -93,6 +93,7 @@ func initWebhookDeliveriesList() {
 	}
 
 	WebhookDeliveriesApiCmd.AddCommand(WebhookDeliveriesList)
+
 	AddFlag(WebhookDeliveriesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookDeliveriesList, "string", helpers.ToSnakeCase("WebhookId"), "", "Webhook ID", true)
 	AddFlag(WebhookDeliveriesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -163,6 +164,7 @@ func initWebhookDeliveriesRedeliver() {
 	}
 
 	WebhookDeliveriesApiCmd.AddCommand(WebhookDeliveriesRedeliver)
+
 	AddFlag(WebhookDeliveriesRedeliver, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookDeliveriesRedeliver, "string", helpers.ToSnakeCase("WebhookId"), "", "Webhook ID", true)
 	AddFlag(WebhookDeliveriesRedeliver, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -232,6 +234,7 @@ func initWebhookDeliveriesShow() {
 	}
 
 	WebhookDeliveriesApiCmd.AddCommand(WebhookDeliveriesShow)
+
 	AddFlag(WebhookDeliveriesShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookDeliveriesShow, "string", helpers.ToSnakeCase("WebhookId"), "", "Webhook ID", true)
 	AddFlag(WebhookDeliveriesShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)

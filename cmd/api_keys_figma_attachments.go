@@ -87,6 +87,7 @@ func initFigmaAttachmentAttachToKey() {
 	}
 
 	KeysFigmaAttachmentsApiCmd.AddCommand(FigmaAttachmentAttachToKey)
+
 	AddFlag(FigmaAttachmentAttachToKey, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(FigmaAttachmentAttachToKey, "string", helpers.ToSnakeCase("FigmaAttachmentId"), "", "Figma attachment ID", true)
 	AddFlag(FigmaAttachmentAttachToKey, "string", "data", "d", "payload in JSON format", true)
@@ -155,6 +156,7 @@ func initFigmaAttachmentDetachFromKey() {
 	}
 
 	KeysFigmaAttachmentsApiCmd.AddCommand(FigmaAttachmentDetachFromKey)
+
 	AddFlag(FigmaAttachmentDetachFromKey, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(FigmaAttachmentDetachFromKey, "string", helpers.ToSnakeCase("FigmaAttachmentId"), "", "Figma attachment ID", true)
 	AddFlag(FigmaAttachmentDetachFromKey, "string", helpers.ToSnakeCase("Id"), "", "ID", true)

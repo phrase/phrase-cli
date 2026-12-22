@@ -70,6 +70,46 @@ func initAccountLocales() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.LocalePreview1{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.LocalesApi.AccountLocales(auth, id, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.LocalesApi.AccountLocales(auth, id, &localVarOptionals)
 
 			if err != nil {
@@ -97,6 +137,8 @@ func initAccountLocales() {
 	}
 
 	LocalesApiCmd.AddCommand(AccountLocales)
+	AddFlag(AccountLocales, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(AccountLocales, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AccountLocales, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(AccountLocales, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
@@ -169,6 +211,7 @@ func initLocaleCreate() {
 	}
 
 	LocalesApiCmd.AddCommand(LocaleCreate)
+
 	AddFlag(LocaleCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocaleCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(LocaleCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -234,6 +277,7 @@ func initLocaleDelete() {
 	}
 
 	LocalesApiCmd.AddCommand(LocaleDelete)
+
 	AddFlag(LocaleDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocaleDelete, "string", helpers.ToSnakeCase("Id"), "", "Locale ID or locale name", true)
 	AddFlag(LocaleDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -419,6 +463,7 @@ func initLocaleDownload() {
 	}
 
 	LocalesApiCmd.AddCommand(LocaleDownload)
+
 	AddFlag(LocaleDownload, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocaleDownload, "string", helpers.ToSnakeCase("Id"), "", "Locale ID or locale name", true)
 	AddFlag(LocaleDownload, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -514,6 +559,7 @@ func initLocaleShow() {
 	}
 
 	LocalesApiCmd.AddCommand(LocaleShow)
+
 	AddFlag(LocaleShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocaleShow, "string", helpers.ToSnakeCase("Id"), "", "Locale ID or locale name", true)
 	AddFlag(LocaleShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -588,6 +634,7 @@ func initLocaleUpdate() {
 	}
 
 	LocalesApiCmd.AddCommand(LocaleUpdate)
+
 	AddFlag(LocaleUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocaleUpdate, "string", helpers.ToSnakeCase("Id"), "", "Locale ID or locale name", true)
 	AddFlag(LocaleUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -646,6 +693,46 @@ func initLocalesList() {
 				localVarOptionals.Q = optional.NewString(params.GetString(helpers.ToSnakeCase("Q")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Locale{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.LocalesApi.LocalesList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.LocalesApi.LocalesList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -673,6 +760,8 @@ func initLocalesList() {
 	}
 
 	LocalesApiCmd.AddCommand(LocalesList)
+	AddFlag(LocalesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(LocalesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocalesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(LocalesList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

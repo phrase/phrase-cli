@@ -86,6 +86,7 @@ func initIcuSkeleton() {
 	}
 
 	ICUApiCmd.AddCommand(IcuSkeleton)
+
 	AddFlag(IcuSkeleton, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(IcuSkeleton, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 

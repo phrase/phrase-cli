@@ -95,6 +95,7 @@ func initGlossaryTermTranslationCreate() {
 	}
 
 	GlossaryTermTranslationsApiCmd.AddCommand(GlossaryTermTranslationCreate)
+
 	AddFlag(GlossaryTermTranslationCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(GlossaryTermTranslationCreate, "string", helpers.ToSnakeCase("GlossaryId"), "", "Glossary ID", true)
 	AddFlag(GlossaryTermTranslationCreate, "string", helpers.ToSnakeCase("TermId"), "", "Term ID", true)
@@ -162,6 +163,7 @@ func initGlossaryTermTranslationDelete() {
 	}
 
 	GlossaryTermTranslationsApiCmd.AddCommand(GlossaryTermTranslationDelete)
+
 	AddFlag(GlossaryTermTranslationDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(GlossaryTermTranslationDelete, "string", helpers.ToSnakeCase("GlossaryId"), "", "Glossary ID", true)
 	AddFlag(GlossaryTermTranslationDelete, "string", helpers.ToSnakeCase("TermId"), "", "Term ID", true)
@@ -241,6 +243,7 @@ func initGlossaryTermTranslationUpdate() {
 	}
 
 	GlossaryTermTranslationsApiCmd.AddCommand(GlossaryTermTranslationUpdate)
+
 	AddFlag(GlossaryTermTranslationUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(GlossaryTermTranslationUpdate, "string", helpers.ToSnakeCase("GlossaryId"), "", "Glossary ID", true)
 	AddFlag(GlossaryTermTranslationUpdate, "string", helpers.ToSnakeCase("TermId"), "", "Term ID", true)

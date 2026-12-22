@@ -91,6 +91,7 @@ func initAuthorizationCreate() {
 	}
 
 	AuthorizationsApiCmd.AddCommand(AuthorizationCreate)
+
 	AddFlag(AuthorizationCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(AuthorizationCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
@@ -149,6 +150,7 @@ func initAuthorizationDelete() {
 	}
 
 	AuthorizationsApiCmd.AddCommand(AuthorizationDelete)
+
 	AddFlag(AuthorizationDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AuthorizationDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
@@ -212,6 +214,7 @@ func initAuthorizationShow() {
 	}
 
 	AuthorizationsApiCmd.AddCommand(AuthorizationShow)
+
 	AddFlag(AuthorizationShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AuthorizationShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
@@ -282,6 +285,7 @@ func initAuthorizationUpdate() {
 	}
 
 	AuthorizationsApiCmd.AddCommand(AuthorizationUpdate)
+
 	AddFlag(AuthorizationUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AuthorizationUpdate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(AuthorizationUpdate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -325,6 +329,46 @@ func initAuthorizationsList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Authorization{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.AuthorizationsApi.AuthorizationsList(auth, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.AuthorizationsApi.AuthorizationsList(auth, &localVarOptionals)
 
 			if err != nil {
@@ -352,6 +396,8 @@ func initAuthorizationsList() {
 	}
 
 	AuthorizationsApiCmd.AddCommand(AuthorizationsList)
+	AddFlag(AuthorizationsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(AuthorizationsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(AuthorizationsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
 	AddFlag(AuthorizationsList, "int32", helpers.ToSnakeCase("PerPage"), "", "Limit on the number of objects to be returned, between 1 and 100. 25 by default", false)

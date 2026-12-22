@@ -95,6 +95,7 @@ func initScreenshotMarkerCreate() {
 	}
 
 	ScreenshotMarkersApiCmd.AddCommand(ScreenshotMarkerCreate)
+
 	AddFlag(ScreenshotMarkerCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ScreenshotMarkerCreate, "string", helpers.ToSnakeCase("ScreenshotId"), "", "Screenshot ID", true)
 	AddFlag(ScreenshotMarkerCreate, "string", "data", "d", "payload in JSON format", true)
@@ -163,6 +164,7 @@ func initScreenshotMarkerDelete() {
 	}
 
 	ScreenshotMarkersApiCmd.AddCommand(ScreenshotMarkerDelete)
+
 	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("ScreenshotId"), "", "Screenshot ID", true)
 	AddFlag(ScreenshotMarkerDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -237,6 +239,7 @@ func initScreenshotMarkerShow() {
 	}
 
 	ScreenshotMarkersApiCmd.AddCommand(ScreenshotMarkerShow)
+
 	AddFlag(ScreenshotMarkerShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ScreenshotMarkerShow, "string", helpers.ToSnakeCase("ScreenshotId"), "", "Screenshot ID", true)
 	AddFlag(ScreenshotMarkerShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -314,6 +317,7 @@ func initScreenshotMarkerUpdate() {
 	}
 
 	ScreenshotMarkersApiCmd.AddCommand(ScreenshotMarkerUpdate)
+
 	AddFlag(ScreenshotMarkerUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ScreenshotMarkerUpdate, "string", helpers.ToSnakeCase("ScreenshotId"), "", "Screenshot ID", true)
 	AddFlag(ScreenshotMarkerUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -367,6 +371,46 @@ func initScreenshotMarkersList() {
 				localVarOptionals.Branch = optional.NewString(params.GetString(helpers.ToSnakeCase("Branch")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.ScreenshotMarker{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.ScreenshotMarkersApi.ScreenshotMarkersList(auth, projectId, id, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.ScreenshotMarkersApi.ScreenshotMarkersList(auth, projectId, id, &localVarOptionals)
 
 			if err != nil {
@@ -394,6 +438,8 @@ func initScreenshotMarkersList() {
 	}
 
 	ScreenshotMarkersApiCmd.AddCommand(ScreenshotMarkersList)
+	AddFlag(ScreenshotMarkersList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(ScreenshotMarkersList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ScreenshotMarkersList, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(ScreenshotMarkersList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

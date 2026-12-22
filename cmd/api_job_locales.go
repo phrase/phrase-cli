@@ -100,6 +100,7 @@ func initJobLocaleComplete() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocaleComplete)
+
 	AddFlag(JobLocaleComplete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleComplete, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleComplete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -177,6 +178,7 @@ func initJobLocaleCompleteReview() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocaleCompleteReview)
+
 	AddFlag(JobLocaleCompleteReview, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleCompleteReview, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleCompleteReview, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -246,6 +248,7 @@ func initJobLocaleDelete() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocaleDelete)
+
 	AddFlag(JobLocaleDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleDelete, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -323,6 +326,7 @@ func initJobLocaleReopen() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocaleReopen)
+
 	AddFlag(JobLocaleReopen, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleReopen, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleReopen, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -401,6 +405,7 @@ func initJobLocaleShow() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocaleShow)
+
 	AddFlag(JobLocaleShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleShow, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -479,6 +484,7 @@ func initJobLocaleUpdate() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocaleUpdate)
+
 	AddFlag(JobLocaleUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocaleUpdate, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocaleUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -554,6 +560,7 @@ func initJobLocalesCreate() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocalesCreate)
+
 	AddFlag(JobLocalesCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocalesCreate, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocalesCreate, "string", "data", "d", "payload in JSON format", true)
@@ -610,6 +617,46 @@ func initJobLocalesList() {
 				localVarOptionals.IncludeAnnotations = optional.NewBool(params.GetBool(helpers.ToSnakeCase("IncludeAnnotations")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.JobLocale{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.JobLocalesApi.JobLocalesList(auth, projectId, jobId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.JobLocalesApi.JobLocalesList(auth, projectId, jobId, &localVarOptionals)
 
 			if err != nil {
@@ -637,6 +684,8 @@ func initJobLocalesList() {
 	}
 
 	JobLocalesApiCmd.AddCommand(JobLocalesList)
+	AddFlag(JobLocalesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(JobLocalesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLocalesList, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobLocalesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

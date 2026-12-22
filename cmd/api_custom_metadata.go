@@ -83,6 +83,7 @@ func initCustomMetadataPropertiesDelete() {
 	}
 
 	CustomMetadataApiCmd.AddCommand(CustomMetadataPropertiesDelete)
+
 	AddFlag(CustomMetadataPropertiesDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(CustomMetadataPropertiesDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(CustomMetadataPropertiesDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -154,6 +155,46 @@ func initCustomMetadataPropertiesList() {
 				localVarOptionals.Order = optional.NewString(params.GetString(helpers.ToSnakeCase("Order")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.CustomMetadataProperty{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.CustomMetadataApi.CustomMetadataPropertiesList(auth, accountId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.CustomMetadataApi.CustomMetadataPropertiesList(auth, accountId, &localVarOptionals)
 
 			if err != nil {
@@ -181,6 +222,8 @@ func initCustomMetadataPropertiesList() {
 	}
 
 	CustomMetadataApiCmd.AddCommand(CustomMetadataPropertiesList)
+	AddFlag(CustomMetadataPropertiesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(CustomMetadataPropertiesList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(CustomMetadataPropertiesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(CustomMetadataPropertiesList, "string", helpers.ToSnakeCase("DataType"), "", "payload in JSON format", false)
@@ -258,6 +301,7 @@ func initCustomMetadataPropertyCreate() {
 	}
 
 	CustomMetadataApiCmd.AddCommand(CustomMetadataPropertyCreate)
+
 	AddFlag(CustomMetadataPropertyCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(CustomMetadataPropertyCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(CustomMetadataPropertyCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -324,6 +368,7 @@ func initCustomMetadataPropertyShow() {
 	}
 
 	CustomMetadataApiCmd.AddCommand(CustomMetadataPropertyShow)
+
 	AddFlag(CustomMetadataPropertyShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(CustomMetadataPropertyShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(CustomMetadataPropertyShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -397,6 +442,7 @@ func initCustomMetadataPropertyUpdate() {
 	}
 
 	CustomMetadataApiCmd.AddCommand(CustomMetadataPropertyUpdate)
+
 	AddFlag(CustomMetadataPropertyUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(CustomMetadataPropertyUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(CustomMetadataPropertyUpdate, "string", "data", "d", "payload in JSON format", true)

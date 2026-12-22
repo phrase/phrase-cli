@@ -92,6 +92,7 @@ func initMachineTranslationLocaleProviderMappingsCreate() {
 	}
 
 	MachineTranslationApiCmd.AddCommand(MachineTranslationLocaleProviderMappingsCreate)
+
 	AddFlag(MachineTranslationLocaleProviderMappingsCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MachineTranslationLocaleProviderMappingsCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(MachineTranslationLocaleProviderMappingsCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -155,6 +156,7 @@ func initMachineTranslationLocaleProviderMappingsDestroy() {
 	}
 
 	MachineTranslationApiCmd.AddCommand(MachineTranslationLocaleProviderMappingsDestroy)
+
 	AddFlag(MachineTranslationLocaleProviderMappingsDestroy, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MachineTranslationLocaleProviderMappingsDestroy, "string", helpers.ToSnakeCase("SourceLocaleCode"), "", "The locale code of the source language of the mapping to delete.", true)
 	AddFlag(MachineTranslationLocaleProviderMappingsDestroy, "string", helpers.ToSnakeCase("TargetLocaleCode"), "", "The locale code of the target language of the mapping to delete.", true)
@@ -220,6 +222,7 @@ func initMachineTranslationSettingsShow() {
 	}
 
 	MachineTranslationApiCmd.AddCommand(MachineTranslationSettingsShow)
+
 	AddFlag(MachineTranslationSettingsShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MachineTranslationSettingsShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
@@ -290,6 +293,7 @@ func initMachineTranslationSettingsUpdate() {
 	}
 
 	MachineTranslationApiCmd.AddCommand(MachineTranslationSettingsUpdate)
+
 	AddFlag(MachineTranslationSettingsUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MachineTranslationSettingsUpdate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(MachineTranslationSettingsUpdate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

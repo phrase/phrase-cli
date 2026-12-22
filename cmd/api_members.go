@@ -84,6 +84,7 @@ func initMemberDelete() {
 	}
 
 	MembersApiCmd.AddCommand(MemberDelete)
+
 	AddFlag(MemberDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MemberDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(MemberDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -150,6 +151,7 @@ func initMemberShow() {
 	}
 
 	MembersApiCmd.AddCommand(MemberShow)
+
 	AddFlag(MemberShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MemberShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(MemberShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -223,6 +225,7 @@ func initMemberUpdate() {
 	}
 
 	MembersApiCmd.AddCommand(MemberUpdate)
+
 	AddFlag(MemberUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MemberUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(MemberUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -297,6 +300,7 @@ func initMemberUpdateSettings() {
 	}
 
 	MembersApiCmd.AddCommand(MemberUpdateSettings)
+
 	AddFlag(MemberUpdateSettings, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(MemberUpdateSettings, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(MemberUpdateSettings, "string", "data", "d", "payload in JSON format", true)
@@ -351,6 +355,46 @@ func initMembersByProject() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.ProjectMember{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.MembersApi.MembersByProject(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.MembersApi.MembersByProject(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -378,6 +422,8 @@ func initMembersByProject() {
 	}
 
 	MembersApiCmd.AddCommand(MembersByProject)
+	AddFlag(MembersByProject, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(MembersByProject, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(MembersByProject, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(MembersByProject, "string", helpers.ToSnakeCase("Q"), "", "Specify a query to search for members by name or email (including wildcards).", false)
@@ -426,6 +472,46 @@ func initMembersList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Member{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.MembersApi.MembersList(auth, accountId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.MembersApi.MembersList(auth, accountId, &localVarOptionals)
 
 			if err != nil {
@@ -453,6 +539,8 @@ func initMembersList() {
 	}
 
 	MembersApiCmd.AddCommand(MembersList)
+	AddFlag(MembersList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(MembersList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(MembersList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(MembersList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

@@ -96,6 +96,7 @@ func initReleaseCreate() {
 	}
 
 	ReleasesApiCmd.AddCommand(ReleaseCreate)
+
 	AddFlag(ReleaseCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseCreate, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseCreate, "string", "data", "d", "payload in JSON format", true)
@@ -160,6 +161,7 @@ func initReleaseDelete() {
 	}
 
 	ReleasesApiCmd.AddCommand(ReleaseDelete)
+
 	AddFlag(ReleaseDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseDelete, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -229,6 +231,7 @@ func initReleasePublish() {
 	}
 
 	ReleasesApiCmd.AddCommand(ReleasePublish)
+
 	AddFlag(ReleasePublish, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleasePublish, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleasePublish, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -298,6 +301,7 @@ func initReleaseShow() {
 	}
 
 	ReleasesApiCmd.AddCommand(ReleaseShow)
+
 	AddFlag(ReleaseShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseShow, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -374,6 +378,7 @@ func initReleaseUpdate() {
 	}
 
 	ReleasesApiCmd.AddCommand(ReleaseUpdate)
+
 	AddFlag(ReleaseUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseUpdate, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -423,6 +428,46 @@ func initReleasesList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.ReleasePreview{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.ReleasesApi.ReleasesList(auth, accountId, distributionId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.ReleasesApi.ReleasesList(auth, accountId, distributionId, &localVarOptionals)
 
 			if err != nil {
@@ -450,6 +495,8 @@ func initReleasesList() {
 	}
 
 	ReleasesApiCmd.AddCommand(ReleasesList)
+	AddFlag(ReleasesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(ReleasesList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleasesList, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleasesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

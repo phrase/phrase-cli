@@ -98,6 +98,7 @@ func initCommentCreate() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentCreate)
+
 	AddFlag(CommentCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentCreate, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentCreate, "string", "data", "d", "payload in JSON format", true)
@@ -166,6 +167,7 @@ func initCommentDelete() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentDelete)
+
 	AddFlag(CommentDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentDelete, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -235,6 +237,7 @@ func initCommentMarkCheck() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentMarkCheck)
+
 	AddFlag(CommentMarkCheck, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentMarkCheck, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentMarkCheck, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -307,6 +310,7 @@ func initCommentMarkRead() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentMarkRead)
+
 	AddFlag(CommentMarkRead, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentMarkRead, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentMarkRead, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -376,6 +380,7 @@ func initCommentMarkUnread() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentMarkUnread)
+
 	AddFlag(CommentMarkUnread, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentMarkUnread, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentMarkUnread, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -450,6 +455,7 @@ func initCommentShow() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentShow)
+
 	AddFlag(CommentShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentShow, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -527,6 +533,7 @@ func initCommentUpdate() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentUpdate)
+
 	AddFlag(CommentUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentUpdate, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -608,6 +615,46 @@ func initCommentsList() {
 				localVarOptionals.Order = optional.NewString(params.GetString(helpers.ToSnakeCase("Order")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Comment{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.CommentsApi.CommentsList(auth, projectId, keyId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.CommentsApi.CommentsList(auth, projectId, keyId, &localVarOptionals)
 
 			if err != nil {
@@ -635,6 +682,8 @@ func initCommentsList() {
 	}
 
 	CommentsApiCmd.AddCommand(CommentsList)
+	AddFlag(CommentsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(CommentsList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CommentsList, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(CommentsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

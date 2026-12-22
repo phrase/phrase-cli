@@ -95,6 +95,7 @@ func initReleaseTriggersCreate() {
 	}
 
 	ReleaseTriggersApiCmd.AddCommand(ReleaseTriggersCreate)
+
 	AddFlag(ReleaseTriggersCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseTriggersCreate, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseTriggersCreate, "string", "data", "d", "payload in JSON format", true)
@@ -159,6 +160,7 @@ func initReleaseTriggersDestroy() {
 	}
 
 	ReleaseTriggersApiCmd.AddCommand(ReleaseTriggersDestroy)
+
 	AddFlag(ReleaseTriggersDestroy, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseTriggersDestroy, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseTriggersDestroy, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -226,6 +228,7 @@ func initReleaseTriggersList() {
 	}
 
 	ReleaseTriggersApiCmd.AddCommand(ReleaseTriggersList)
+
 	AddFlag(ReleaseTriggersList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseTriggersList, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseTriggersList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -294,6 +297,7 @@ func initReleaseTriggersShow() {
 	}
 
 	ReleaseTriggersApiCmd.AddCommand(ReleaseTriggersShow)
+
 	AddFlag(ReleaseTriggersShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseTriggersShow, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseTriggersShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -370,6 +374,7 @@ func initReleaseTriggersUpdate() {
 	}
 
 	ReleaseTriggersApiCmd.AddCommand(ReleaseTriggersUpdate)
+
 	AddFlag(ReleaseTriggersUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(ReleaseTriggersUpdate, "string", helpers.ToSnakeCase("DistributionId"), "", "Distribution ID", true)
 	AddFlag(ReleaseTriggersUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)

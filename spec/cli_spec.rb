@@ -19,6 +19,7 @@ RSpec.describe "General behavior" do
 
   describe "a simple command" do
     before do
+      mock_clear_requests!
       mock_set!("GET", "/formats", status: 200, body: [
         {
           name: "Ruby/Rails YAML",

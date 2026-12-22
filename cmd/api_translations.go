@@ -106,6 +106,7 @@ func initTranslationCreate() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationCreate)
+
 	AddFlag(TranslationCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -179,6 +180,7 @@ func initTranslationExclude() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationExclude)
+
 	AddFlag(TranslationExclude, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationExclude, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationExclude, "string", "data", "d", "payload in JSON format", true)
@@ -253,6 +255,7 @@ func initTranslationInclude() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationInclude)
+
 	AddFlag(TranslationInclude, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationInclude, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationInclude, "string", "data", "d", "payload in JSON format", true)
@@ -327,6 +330,7 @@ func initTranslationReview() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationReview)
+
 	AddFlag(TranslationReview, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationReview, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationReview, "string", "data", "d", "payload in JSON format", true)
@@ -398,6 +402,7 @@ func initTranslationShow() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationShow)
+
 	AddFlag(TranslationShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -472,6 +477,7 @@ func initTranslationUnreview() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationUnreview)
+
 	AddFlag(TranslationUnreview, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationUnreview, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationUnreview, "string", "data", "d", "payload in JSON format", true)
@@ -546,6 +552,7 @@ func initTranslationUnverify() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationUnverify)
+
 	AddFlag(TranslationUnverify, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationUnverify, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationUnverify, "string", "data", "d", "payload in JSON format", true)
@@ -620,6 +627,7 @@ func initTranslationUpdate() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationUpdate)
+
 	AddFlag(TranslationUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -694,6 +702,7 @@ func initTranslationVerify() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationVerify)
+
 	AddFlag(TranslationVerify, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationVerify, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TranslationVerify, "string", "data", "d", "payload in JSON format", true)
@@ -758,6 +767,46 @@ func initTranslationsByKey() {
 				localVarOptionals.Q = optional.NewString(params.GetString(helpers.ToSnakeCase("Q")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Translation{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.TranslationsApi.TranslationsByKey(auth, projectId, keyId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.TranslationsApi.TranslationsByKey(auth, projectId, keyId, &localVarOptionals)
 
 			if err != nil {
@@ -785,6 +834,8 @@ func initTranslationsByKey() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsByKey)
+	AddFlag(TranslationsByKey, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(TranslationsByKey, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsByKey, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(TranslationsByKey, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -854,6 +905,46 @@ func initTranslationsByLocale() {
 				localVarOptionals.Q = optional.NewString(params.GetString(helpers.ToSnakeCase("Q")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Translation{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.TranslationsApi.TranslationsByLocale(auth, projectId, localeId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.TranslationsApi.TranslationsByLocale(auth, projectId, localeId, &localVarOptionals)
 
 			if err != nil {
@@ -881,6 +972,8 @@ func initTranslationsByLocale() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsByLocale)
+	AddFlag(TranslationsByLocale, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(TranslationsByLocale, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsByLocale, "string", helpers.ToSnakeCase("LocaleId"), "", "Locale ID", true)
 	AddFlag(TranslationsByLocale, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -958,6 +1051,7 @@ func initTranslationsExcludeCollection() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsExcludeCollection)
+
 	AddFlag(TranslationsExcludeCollection, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsExcludeCollection, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationsExcludeCollection, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -1029,6 +1123,7 @@ func initTranslationsIncludeCollection() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsIncludeCollection)
+
 	AddFlag(TranslationsIncludeCollection, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsIncludeCollection, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationsIncludeCollection, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -1106,6 +1201,46 @@ func initTranslationsList() {
 				localVarOptionals.Q = optional.NewString(params.GetString(helpers.ToSnakeCase("Q")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Translation{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.TranslationsApi.TranslationsList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.TranslationsApi.TranslationsList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -1133,6 +1268,8 @@ func initTranslationsList() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsList)
+	AddFlag(TranslationsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(TranslationsList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(TranslationsList, "string", helpers.ToSnakeCase("IfModifiedSince"), "", "Last modified condition, see [Conditional GET requests / HTTP Caching](/en/api/strings/pagination#conditional-get-requests-%2F-http-caching) (optional)", false)
@@ -1213,6 +1350,7 @@ func initTranslationsReviewCollection() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsReviewCollection)
+
 	AddFlag(TranslationsReviewCollection, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsReviewCollection, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationsReviewCollection, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -1265,6 +1403,46 @@ func initTranslationsSearch() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Translation{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.TranslationsApi.TranslationsSearch(auth, projectId, translationsSearchParameters, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.TranslationsApi.TranslationsSearch(auth, projectId, translationsSearchParameters, &localVarOptionals)
 
 			if err != nil {
@@ -1292,6 +1470,8 @@ func initTranslationsSearch() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsSearch)
+	AddFlag(TranslationsSearch, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(TranslationsSearch, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsSearch, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationsSearch, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -1365,6 +1545,7 @@ func initTranslationsUnreviewCollection() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsUnreviewCollection)
+
 	AddFlag(TranslationsUnreviewCollection, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsUnreviewCollection, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationsUnreviewCollection, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -1436,6 +1617,7 @@ func initTranslationsUnverifyCollection() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsUnverifyCollection)
+
 	AddFlag(TranslationsUnverifyCollection, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsUnverifyCollection, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationsUnverifyCollection, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -1507,6 +1689,7 @@ func initTranslationsVerifyCollection() {
 	}
 
 	TranslationsApiCmd.AddCommand(TranslationsVerifyCollection)
+
 	AddFlag(TranslationsVerifyCollection, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(TranslationsVerifyCollection, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TranslationsVerifyCollection, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

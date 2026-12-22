@@ -103,6 +103,7 @@ func initJobComplete() {
 	}
 
 	JobsApiCmd.AddCommand(JobComplete)
+
 	AddFlag(JobComplete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobComplete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobComplete, "string", "data", "d", "payload in JSON format", true)
@@ -175,6 +176,7 @@ func initJobCreate() {
 	}
 
 	JobsApiCmd.AddCommand(JobCreate)
+
 	AddFlag(JobCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(JobCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -240,6 +242,7 @@ func initJobDelete() {
 	}
 
 	JobsApiCmd.AddCommand(JobDelete)
+
 	AddFlag(JobDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -314,6 +317,7 @@ func initJobKeysCreate() {
 	}
 
 	JobsApiCmd.AddCommand(JobKeysCreate)
+
 	AddFlag(JobKeysCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobKeysCreate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobKeysCreate, "string", "data", "d", "payload in JSON format", true)
@@ -383,6 +387,7 @@ func initJobKeysDelete() {
 	}
 
 	JobsApiCmd.AddCommand(JobKeysDelete)
+
 	AddFlag(JobKeysDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobKeysDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobKeysDelete, "string", "data", "d", "payload in JSON format", true)
@@ -454,6 +459,7 @@ func initJobLock() {
 	}
 
 	JobsApiCmd.AddCommand(JobLock)
+
 	AddFlag(JobLock, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobLock, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobLock, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -528,6 +534,7 @@ func initJobReopen() {
 	}
 
 	JobsApiCmd.AddCommand(JobReopen)
+
 	AddFlag(JobReopen, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobReopen, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobReopen, "string", "data", "d", "payload in JSON format", true)
@@ -607,6 +614,7 @@ func initJobShow() {
 	}
 
 	JobsApiCmd.AddCommand(JobShow)
+
 	AddFlag(JobShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -683,6 +691,7 @@ func initJobStart() {
 	}
 
 	JobsApiCmd.AddCommand(JobStart)
+
 	AddFlag(JobStart, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobStart, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobStart, "string", "data", "d", "payload in JSON format", true)
@@ -754,6 +763,7 @@ func initJobUnlock() {
 	}
 
 	JobsApiCmd.AddCommand(JobUnlock)
+
 	AddFlag(JobUnlock, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobUnlock, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobUnlock, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -832,6 +842,7 @@ func initJobUpdate() {
 	}
 
 	JobsApiCmd.AddCommand(JobUpdate)
+
 	AddFlag(JobUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(JobUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -895,6 +906,46 @@ func initJobsByAccount() {
 				localVarOptionals.UpdatedSince = optional.NewString(params.GetString(helpers.ToSnakeCase("UpdatedSince")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Job{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.JobsApi.JobsByAccount(auth, accountId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.JobsApi.JobsByAccount(auth, accountId, &localVarOptionals)
 
 			if err != nil {
@@ -922,6 +973,8 @@ func initJobsByAccount() {
 	}
 
 	JobsApiCmd.AddCommand(JobsByAccount)
+	AddFlag(JobsByAccount, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(JobsByAccount, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(JobsByAccount, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(JobsByAccount, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
@@ -1006,6 +1059,46 @@ func initJobsList() {
 				localVarOptionals.UpdatedSince = optional.NewString(params.GetString(helpers.ToSnakeCase("UpdatedSince")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Job{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.JobsApi.JobsList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.JobsApi.JobsList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -1033,6 +1126,8 @@ func initJobsList() {
 	}
 
 	JobsApiCmd.AddCommand(JobsList)
+	AddFlag(JobsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(JobsList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(JobsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

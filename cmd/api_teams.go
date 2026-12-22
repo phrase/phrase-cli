@@ -99,6 +99,7 @@ func initTeamCreate() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamCreate)
+
 	AddFlag(TeamCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(TeamCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -160,6 +161,7 @@ func initTeamDelete() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamDelete)
+
 	AddFlag(TeamDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TeamDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -226,6 +228,7 @@ func initTeamShow() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamShow)
+
 	AddFlag(TeamShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TeamShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -299,6 +302,7 @@ func initTeamUpdate() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamUpdate)
+
 	AddFlag(TeamUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(TeamUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -345,6 +349,46 @@ func initTeamsList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Team{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.TeamsApi.TeamsList(auth, accountId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.TeamsApi.TeamsList(auth, accountId, &localVarOptionals)
 
 			if err != nil {
@@ -372,6 +416,8 @@ func initTeamsList() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamsList)
+	AddFlag(TeamsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(TeamsList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(TeamsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
@@ -441,6 +487,7 @@ func initTeamsProjectsCreate() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamsProjectsCreate)
+
 	AddFlag(TeamsProjectsCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamsProjectsCreate, "string", helpers.ToSnakeCase("TeamId"), "", "Team ID", true)
 	AddFlag(TeamsProjectsCreate, "string", "data", "d", "payload in JSON format", true)
@@ -505,6 +552,7 @@ func initTeamsProjectsDelete() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamsProjectsDelete)
+
 	AddFlag(TeamsProjectsDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamsProjectsDelete, "string", helpers.ToSnakeCase("TeamId"), "", "Team ID", true)
 	AddFlag(TeamsProjectsDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -574,6 +622,7 @@ func initTeamsSpacesCreate() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamsSpacesCreate)
+
 	AddFlag(TeamsSpacesCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamsSpacesCreate, "string", helpers.ToSnakeCase("TeamId"), "", "Team ID", true)
 	AddFlag(TeamsSpacesCreate, "string", "data", "d", "payload in JSON format", true)
@@ -638,6 +687,7 @@ func initTeamsSpacesDelete() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamsSpacesDelete)
+
 	AddFlag(TeamsSpacesDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamsSpacesDelete, "string", helpers.ToSnakeCase("TeamId"), "", "Team ID", true)
 	AddFlag(TeamsSpacesDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -707,6 +757,7 @@ func initTeamsUsersCreate() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamsUsersCreate)
+
 	AddFlag(TeamsUsersCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamsUsersCreate, "string", helpers.ToSnakeCase("TeamId"), "", "Team ID", true)
 	AddFlag(TeamsUsersCreate, "string", "data", "d", "payload in JSON format", true)
@@ -771,6 +822,7 @@ func initTeamsUsersDelete() {
 	}
 
 	TeamsApiCmd.AddCommand(TeamsUsersDelete)
+
 	AddFlag(TeamsUsersDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(TeamsUsersDelete, "string", helpers.ToSnakeCase("TeamId"), "", "Team ID", true)
 	AddFlag(TeamsUsersDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)

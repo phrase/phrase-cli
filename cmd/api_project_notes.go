@@ -83,6 +83,7 @@ func initProjectNoteDestroy() {
 	}
 
 	ProjectNotesApiCmd.AddCommand(ProjectNoteDestroy)
+
 	AddFlag(ProjectNoteDestroy, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ProjectNoteDestroy, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(ProjectNoteDestroy, "string", helpers.ToSnakeCase("Branch"), "", "Branch to use", false)
@@ -151,6 +152,7 @@ func initProjectNoteShow() {
 	}
 
 	ProjectNotesApiCmd.AddCommand(ProjectNoteShow)
+
 	AddFlag(ProjectNoteShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ProjectNoteShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(ProjectNoteShow, "string", helpers.ToSnakeCase("Branch"), "", "Branch to use", false)
@@ -226,6 +228,7 @@ func initProjectNoteUpdate() {
 	}
 
 	ProjectNotesApiCmd.AddCommand(ProjectNoteUpdate)
+
 	AddFlag(ProjectNoteUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(ProjectNoteUpdate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(ProjectNoteUpdate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

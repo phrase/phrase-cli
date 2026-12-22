@@ -79,6 +79,7 @@ func initShowUser() {
 	}
 
 	UsersApiCmd.AddCommand(ShowUser)
+
 	AddFlag(ShowUser, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 
 	params.BindPFlags(ShowUser.Flags())

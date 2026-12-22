@@ -99,6 +99,7 @@ func initKeyCreate() {
 	}
 
 	KeysApiCmd.AddCommand(KeyCreate)
+
 	AddFlag(KeyCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(KeyCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -164,6 +165,7 @@ func initKeyDelete() {
 	}
 
 	KeysApiCmd.AddCommand(KeyDelete)
+
 	AddFlag(KeyDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(KeyDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -235,6 +237,7 @@ func initKeyShow() {
 	}
 
 	KeysApiCmd.AddCommand(KeyShow)
+
 	AddFlag(KeyShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(KeyShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -309,6 +312,7 @@ func initKeyUpdate() {
 	}
 
 	KeysApiCmd.AddCommand(KeyUpdate)
+
 	AddFlag(KeyUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(KeyUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -386,6 +390,7 @@ func initKeysDeleteCollection() {
 	}
 
 	KeysApiCmd.AddCommand(KeysDeleteCollection)
+
 	AddFlag(KeysDeleteCollection, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeysDeleteCollection, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(KeysDeleteCollection, "string", helpers.ToSnakeCase("Branch"), "", "specify the branch to use", false)
@@ -459,6 +464,7 @@ func initKeysExclude() {
 	}
 
 	KeysApiCmd.AddCommand(KeysExclude)
+
 	AddFlag(KeysExclude, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeysExclude, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(KeysExclude, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -530,6 +536,7 @@ func initKeysInclude() {
 	}
 
 	KeysApiCmd.AddCommand(KeysInclude)
+
 	AddFlag(KeysInclude, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeysInclude, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(KeysInclude, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -599,6 +606,46 @@ func initKeysList() {
 				localVarOptionals.IncludeLinkedKeys = optional.NewBool(params.GetBool(helpers.ToSnakeCase("IncludeLinkedKeys")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.TranslationKey{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.KeysApi.KeysList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.KeysApi.KeysList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -626,6 +673,8 @@ func initKeysList() {
 	}
 
 	KeysApiCmd.AddCommand(KeysList)
+	AddFlag(KeysList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(KeysList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeysList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(KeysList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
@@ -689,6 +738,46 @@ func initKeysSearch() {
 				localVarOptionals.IncludeLinkedKeys = optional.NewBool(params.GetBool(helpers.ToSnakeCase("IncludeLinkedKeys")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.TranslationKey{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.KeysApi.KeysSearch(auth, projectId, keysSearchParameters, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.KeysApi.KeysSearch(auth, projectId, keysSearchParameters, &localVarOptionals)
 
 			if err != nil {
@@ -716,6 +805,8 @@ func initKeysSearch() {
 	}
 
 	KeysApiCmd.AddCommand(KeysSearch)
+	AddFlag(KeysSearch, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(KeysSearch, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeysSearch, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(KeysSearch, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -790,6 +881,7 @@ func initKeysTag() {
 	}
 
 	KeysApiCmd.AddCommand(KeysTag)
+
 	AddFlag(KeysTag, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeysTag, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(KeysTag, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -861,6 +953,7 @@ func initKeysUntag() {
 	}
 
 	KeysApiCmd.AddCommand(KeysUntag)
+
 	AddFlag(KeysUntag, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeysUntag, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(KeysUntag, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

@@ -97,6 +97,7 @@ func initKeyLinksBatchDestroy() {
 	}
 
 	LinkedKeysApiCmd.AddCommand(KeyLinksBatchDestroy)
+
 	AddFlag(KeyLinksBatchDestroy, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyLinksBatchDestroy, "string", helpers.ToSnakeCase("Id"), "", "Parent Translation Key ID", true)
 	AddFlag(KeyLinksBatchDestroy, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -171,6 +172,7 @@ func initKeyLinksCreate() {
 	}
 
 	LinkedKeysApiCmd.AddCommand(KeyLinksCreate)
+
 	AddFlag(KeyLinksCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyLinksCreate, "string", helpers.ToSnakeCase("Id"), "", "Parent Translation Key ID", true)
 	AddFlag(KeyLinksCreate, "string", "data", "d", "payload in JSON format", true)
@@ -235,6 +237,7 @@ func initKeyLinksDestroy() {
 	}
 
 	LinkedKeysApiCmd.AddCommand(KeyLinksDestroy)
+
 	AddFlag(KeyLinksDestroy, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyLinksDestroy, "string", helpers.ToSnakeCase("Id"), "", "Parent Translation Key ID", true)
 	AddFlag(KeyLinksDestroy, "string", helpers.ToSnakeCase("ChildKeyId"), "", "The ID of the child translation key to unlink from the parent.", true)
@@ -302,6 +305,7 @@ func initKeyLinksIndex() {
 	}
 
 	LinkedKeysApiCmd.AddCommand(KeyLinksIndex)
+
 	AddFlag(KeyLinksIndex, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(KeyLinksIndex, "string", helpers.ToSnakeCase("Id"), "", "Parent Translation Key ID", true)
 	AddFlag(KeyLinksIndex, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

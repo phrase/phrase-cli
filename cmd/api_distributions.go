@@ -93,6 +93,7 @@ func initDistributionCreate() {
 	}
 
 	DistributionsApiCmd.AddCommand(DistributionCreate)
+
 	AddFlag(DistributionCreate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(DistributionCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(DistributionCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -154,6 +155,7 @@ func initDistributionDelete() {
 	}
 
 	DistributionsApiCmd.AddCommand(DistributionDelete)
+
 	AddFlag(DistributionDelete, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(DistributionDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(DistributionDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -220,6 +222,7 @@ func initDistributionShow() {
 	}
 
 	DistributionsApiCmd.AddCommand(DistributionShow)
+
 	AddFlag(DistributionShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(DistributionShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(DistributionShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -293,6 +296,7 @@ func initDistributionUpdate() {
 	}
 
 	DistributionsApiCmd.AddCommand(DistributionUpdate)
+
 	AddFlag(DistributionUpdate, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(DistributionUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(DistributionUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -339,6 +343,46 @@ func initDistributionsList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Distribution{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.DistributionsApi.DistributionsList(auth, accountId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.DistributionsApi.DistributionsList(auth, accountId, &localVarOptionals)
 
 			if err != nil {
@@ -366,6 +410,8 @@ func initDistributionsList() {
 	}
 
 	DistributionsApiCmd.AddCommand(DistributionsList)
+	AddFlag(DistributionsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(DistributionsList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(DistributionsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(DistributionsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

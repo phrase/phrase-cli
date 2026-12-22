@@ -95,6 +95,7 @@ func initOrderConfirm() {
 	}
 
 	OrdersApiCmd.AddCommand(OrderConfirm)
+
 	AddFlag(OrderConfirm, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(OrderConfirm, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(OrderConfirm, "string", "data", "d", "payload in JSON format", true)
@@ -167,6 +168,7 @@ func initOrderCreate() {
 	}
 
 	OrdersApiCmd.AddCommand(OrderCreate)
+
 	AddFlag(OrderCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(OrderCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(OrderCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -232,6 +234,7 @@ func initOrderDelete() {
 	}
 
 	OrdersApiCmd.AddCommand(OrderDelete)
+
 	AddFlag(OrderDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(OrderDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(OrderDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -303,6 +306,7 @@ func initOrderShow() {
 	}
 
 	OrdersApiCmd.AddCommand(OrderShow)
+
 	AddFlag(OrderShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(OrderShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(OrderShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -357,6 +361,46 @@ func initOrdersList() {
 				localVarOptionals.TranslationId = optional.NewString(params.GetString(helpers.ToSnakeCase("TranslationId")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.TranslationOrder{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.OrdersApi.OrdersList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.OrdersApi.OrdersList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -384,6 +428,8 @@ func initOrdersList() {
 	}
 
 	OrdersApiCmd.AddCommand(OrdersList)
+	AddFlag(OrdersList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(OrdersList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(OrdersList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(OrdersList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

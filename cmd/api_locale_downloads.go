@@ -99,6 +99,7 @@ func initLocaleDownloadCreate() {
 	}
 
 	LocaleDownloadsApiCmd.AddCommand(LocaleDownloadCreate)
+
 	AddFlag(LocaleDownloadCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocaleDownloadCreate, "string", helpers.ToSnakeCase("LocaleId"), "", "Locale ID", true)
 	AddFlag(LocaleDownloadCreate, "string", "data", "d", "payload in JSON format", true)
@@ -178,6 +179,7 @@ func initLocaleDownloadShow() {
 	}
 
 	LocaleDownloadsApiCmd.AddCommand(LocaleDownloadShow)
+
 	AddFlag(LocaleDownloadShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(LocaleDownloadShow, "string", helpers.ToSnakeCase("LocaleId"), "", "Locale ID", true)
 	AddFlag(LocaleDownloadShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)

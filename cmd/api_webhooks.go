@@ -94,6 +94,7 @@ func initWebhookCreate() {
 	}
 
 	WebhooksApiCmd.AddCommand(WebhookCreate)
+
 	AddFlag(WebhookCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(WebhookCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -155,6 +156,7 @@ func initWebhookDelete() {
 	}
 
 	WebhooksApiCmd.AddCommand(WebhookDelete)
+
 	AddFlag(WebhookDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(WebhookDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -221,6 +223,7 @@ func initWebhookShow() {
 	}
 
 	WebhooksApiCmd.AddCommand(WebhookShow)
+
 	AddFlag(WebhookShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(WebhookShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -287,6 +290,7 @@ func initWebhookTest() {
 	}
 
 	WebhooksApiCmd.AddCommand(WebhookTest)
+
 	AddFlag(WebhookTest, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookTest, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(WebhookTest, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -360,6 +364,7 @@ func initWebhookUpdate() {
 	}
 
 	WebhooksApiCmd.AddCommand(WebhookUpdate)
+
 	AddFlag(WebhookUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhookUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(WebhookUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -406,6 +411,46 @@ func initWebhooksList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Webhook{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.WebhooksApi.WebhooksList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.WebhooksApi.WebhooksList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -433,6 +478,8 @@ func initWebhooksList() {
 	}
 
 	WebhooksApiCmd.AddCommand(WebhooksList)
+	AddFlag(WebhooksList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(WebhooksList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(WebhooksList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(WebhooksList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

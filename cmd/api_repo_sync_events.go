@@ -84,6 +84,7 @@ func initRepoSyncEventList() {
 	}
 
 	RepoSyncEventsApiCmd.AddCommand(RepoSyncEventList)
+
 	AddFlag(RepoSyncEventList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(RepoSyncEventList, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(RepoSyncEventList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -152,6 +153,7 @@ func initRepoSyncEventShow() {
 	}
 
 	RepoSyncEventsApiCmd.AddCommand(RepoSyncEventShow)
+
 	AddFlag(RepoSyncEventShow, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(RepoSyncEventShow, "string", helpers.ToSnakeCase("RepoSyncId"), "", "Repo Sync ID", true)
 	AddFlag(RepoSyncEventShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)

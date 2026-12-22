@@ -88,6 +88,7 @@ func initSearchInAccount() {
 	}
 
 	SearchApiCmd.AddCommand(SearchInAccount)
+
 	AddFlag(SearchInAccount, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(SearchInAccount, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(SearchInAccount, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

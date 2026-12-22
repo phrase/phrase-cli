@@ -97,6 +97,46 @@ func initAccountAutomationEventsList() {
 				localVarOptionals.CreatedBefore = optional.NewString(params.GetString(helpers.ToSnakeCase("CreatedBefore")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.AutomationEvent{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.AutomationEventsApi.AccountAutomationEventsList(auth, accountId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.AutomationEventsApi.AccountAutomationEventsList(auth, accountId, &localVarOptionals)
 
 			if err != nil {
@@ -124,6 +164,8 @@ func initAccountAutomationEventsList() {
 	}
 
 	AutomationEventsApiCmd.AddCommand(AccountAutomationEventsList)
+	AddFlag(AccountAutomationEventsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(AccountAutomationEventsList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AccountAutomationEventsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(AccountAutomationEventsList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
@@ -209,6 +251,46 @@ func initAutomationEventsList() {
 				localVarOptionals.CreatedBefore = optional.NewString(params.GetString(helpers.ToSnakeCase("CreatedBefore")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.AutomationEvent{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.AutomationEventsApi.AutomationEventsList(auth, accountId, id, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.AutomationEventsApi.AutomationEventsList(auth, accountId, id, &localVarOptionals)
 
 			if err != nil {
@@ -236,6 +318,8 @@ func initAutomationEventsList() {
 	}
 
 	AutomationEventsApiCmd.AddCommand(AutomationEventsList)
+	AddFlag(AutomationEventsList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(AutomationEventsList, "string", helpers.ToSnakeCase("AccountId"), "", "Account ID", true)
 	AddFlag(AutomationEventsList, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
 	AddFlag(AutomationEventsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

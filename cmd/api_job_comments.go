@@ -95,6 +95,7 @@ func initJobCommentCreate() {
 	}
 
 	JobCommentsApiCmd.AddCommand(JobCommentCreate)
+
 	AddFlag(JobCommentCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobCommentCreate, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobCommentCreate, "string", "data", "d", "payload in JSON format", true)
@@ -163,6 +164,7 @@ func initJobCommentDelete() {
 	}
 
 	JobCommentsApiCmd.AddCommand(JobCommentDelete)
+
 	AddFlag(JobCommentDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobCommentDelete, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobCommentDelete, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -237,6 +239,7 @@ func initJobCommentShow() {
 	}
 
 	JobCommentsApiCmd.AddCommand(JobCommentShow)
+
 	AddFlag(JobCommentShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobCommentShow, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobCommentShow, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -314,6 +317,7 @@ func initJobCommentUpdate() {
 	}
 
 	JobCommentsApiCmd.AddCommand(JobCommentUpdate)
+
 	AddFlag(JobCommentUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobCommentUpdate, "string", helpers.ToSnakeCase("KeyId"), "", "Translation Key ID", true)
 	AddFlag(JobCommentUpdate, "string", helpers.ToSnakeCase("Id"), "", "ID", true)
@@ -390,6 +394,7 @@ func initJobCommentsList() {
 	}
 
 	JobCommentsApiCmd.AddCommand(JobCommentsList)
+
 	AddFlag(JobCommentsList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(JobCommentsList, "string", helpers.ToSnakeCase("JobId"), "", "Job ID", true)
 	AddFlag(JobCommentsList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

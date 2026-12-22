@@ -93,6 +93,7 @@ func initVariableCreate() {
 	}
 
 	VariablesApiCmd.AddCommand(VariableCreate)
+
 	AddFlag(VariableCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(VariableCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(VariableCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -154,6 +155,7 @@ func initVariableDelete() {
 	}
 
 	VariablesApiCmd.AddCommand(VariableDelete)
+
 	AddFlag(VariableDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(VariableDelete, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(VariableDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -220,6 +222,7 @@ func initVariableShow() {
 	}
 
 	VariablesApiCmd.AddCommand(VariableShow)
+
 	AddFlag(VariableShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(VariableShow, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(VariableShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -293,6 +296,7 @@ func initVariableUpdate() {
 	}
 
 	VariablesApiCmd.AddCommand(VariableUpdate)
+
 	AddFlag(VariableUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(VariableUpdate, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(VariableUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -339,6 +343,46 @@ func initVariablesList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Variable{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.VariablesApi.VariablesList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.VariablesApi.VariablesList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -366,6 +410,8 @@ func initVariablesList() {
 	}
 
 	VariablesApiCmd.AddCommand(VariablesList)
+	AddFlag(VariablesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(VariablesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(VariablesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(VariablesList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

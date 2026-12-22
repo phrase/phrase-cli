@@ -92,6 +92,7 @@ func initBranchCompare() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchCompare)
+
 	AddFlag(BranchCompare, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchCompare, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(BranchCompare, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -160,6 +161,7 @@ func initBranchComparisonCreate() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchComparisonCreate)
+
 	AddFlag(BranchComparisonCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchComparisonCreate, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(BranchComparisonCreate, "string", "data", "d", "payload in JSON format", true)
@@ -232,6 +234,7 @@ func initBranchCreate() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchCreate)
+
 	AddFlag(BranchCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(BranchCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -293,6 +296,7 @@ func initBranchDelete() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchDelete)
+
 	AddFlag(BranchDelete, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchDelete, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(BranchDelete, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -361,6 +365,7 @@ func initBranchMerge() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchMerge)
+
 	AddFlag(BranchMerge, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchMerge, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(BranchMerge, "string", "data", "d", "payload in JSON format", true)
@@ -428,6 +433,7 @@ func initBranchShow() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchShow)
+
 	AddFlag(BranchShow, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchShow, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(BranchShow, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -496,6 +502,7 @@ func initBranchSync() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchSync)
+
 	AddFlag(BranchSync, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchSync, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(BranchSync, "string", "data", "d", "payload in JSON format", true)
@@ -570,6 +577,7 @@ func initBranchUpdate() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchUpdate)
+
 	AddFlag(BranchUpdate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchUpdate, "string", helpers.ToSnakeCase("Name"), "", "name", true)
 	AddFlag(BranchUpdate, "string", "data", "d", "payload in JSON format", true)
@@ -616,6 +624,46 @@ func initBranchesList() {
 				localVarOptionals.PerPage = optional.NewInt32(params.GetInt32(helpers.ToSnakeCase("PerPage")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.Branch{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.BranchesApi.BranchesList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.BranchesApi.BranchesList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -643,6 +691,8 @@ func initBranchesList() {
 	}
 
 	BranchesApiCmd.AddCommand(BranchesList)
+	AddFlag(BranchesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(BranchesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(BranchesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(BranchesList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)

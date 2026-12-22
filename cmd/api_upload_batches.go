@@ -88,6 +88,7 @@ func initUploadBatchesCreate() {
 	}
 
 	UploadBatchesApiCmd.AddCommand(UploadBatchesCreate)
+
 	AddFlag(UploadBatchesCreate, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(UploadBatchesCreate, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(UploadBatchesCreate, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

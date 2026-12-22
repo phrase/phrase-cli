@@ -88,6 +88,7 @@ func initQualityPerformanceScoreList() {
 	}
 
 	QualityPerformanceScoreApiCmd.AddCommand(QualityPerformanceScoreList)
+
 	AddFlag(QualityPerformanceScoreList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(QualityPerformanceScoreList, "string", "data", "d", "payload in JSON format", true)
 	AddFlag(QualityPerformanceScoreList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)

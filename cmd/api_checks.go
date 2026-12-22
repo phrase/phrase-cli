@@ -84,6 +84,7 @@ func initCheckIssueDismiss() {
 	}
 
 	ChecksApiCmd.AddCommand(CheckIssueDismiss)
+
 	AddFlag(CheckIssueDismiss, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CheckIssueDismiss, "string", helpers.ToSnakeCase("Id"), "", "Check Issue ID", true)
 	AddFlag(CheckIssueDismiss, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
@@ -157,6 +158,46 @@ func initCheckIssuesList() {
 				localVarOptionals.CreatedSince = optional.NewString(params.GetString(helpers.ToSnakeCase("CreatedSince")))
 			}
 
+			if params.GetBool("paginate") {
+				if !params.IsSet("per_page") {
+					localVarOptionals.PerPage = optional.NewInt32(100)
+				}
+				page := int32(1)
+				if params.IsSet("page") {
+					page = params.GetInt32("page")
+				}
+				items := []api.CheckIssue{}
+				for {
+					localVarOptionals.Page = optional.NewInt32(page)
+					data, api_response, err := client.ChecksApi.CheckIssuesList(auth, projectId, &localVarOptionals)
+					if err != nil {
+						switch castedError := err.(type) {
+						case api.GenericOpenAPIError:
+							fmt.Printf("\n%s\n\n", string(castedError.Body()))
+							HandleError(castedError)
+
+						default:
+							HandleError(castedError)
+						}
+					}
+					if Config.Debug {
+						fmt.Printf("%+v\n", api_response)
+					}
+					items = append(items, data...)
+					// Stop on the last page, or if the server repeats or goes back a page.
+					if api_response.NextPage <= int(page) {
+						break
+					}
+					page = int32(api_response.NextPage)
+				}
+				jsonBuf, err := json.MarshalIndent(items, "", " ")
+				if err != nil {
+					HandleError(err)
+				}
+				fmt.Printf("%s\n", string(jsonBuf))
+				return
+			}
+
 			data, api_response, err := client.ChecksApi.CheckIssuesList(auth, projectId, &localVarOptionals)
 
 			if err != nil {
@@ -184,6 +225,8 @@ func initCheckIssuesList() {
 	}
 
 	ChecksApiCmd.AddCommand(CheckIssuesList)
+	AddFlag(CheckIssuesList, "bool", "paginate", "", "fetch all pages and print the items as one JSON array (uses per_page 100 unless set)", false)
+
 	AddFlag(CheckIssuesList, "string", helpers.ToSnakeCase("ProjectId"), "", "Project ID", true)
 	AddFlag(CheckIssuesList, "string", helpers.ToSnakeCase("XPhraseAppOTP"), "", "Two-Factor-Authentication token (optional)", false)
 	AddFlag(CheckIssuesList, "int32", helpers.ToSnakeCase("Page"), "", "Page number", false)
