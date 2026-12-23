@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.84.0](https://github.com/phrase/strings-openapi/compare/cli-v2.83.0...cli-v2.84.0) (2026-12-22)
+
+
+### Features
+
+* **API:** add git_access_token to repo syncs ([#1469](https://github.com/phrase/strings-openapi/issues/1469)) ([30406ae](https://github.com/phrase/strings-openapi/commit/30406ae8d83c2381c1ddd77776f31782b3287463))
+* **CLI:** add --paginate to list commands ([#1452](https://github.com/phrase/strings-openapi/issues/1452)) ([711666e](https://github.com/phrase/strings-openapi/commit/711666e43eb69cba3b7591464631141d74226036))
+
+
+### Bug Fixes
+
+* **API:** mark id as required in response schemas ([#1468](https://github.com/phrase/strings-openapi/issues/1468)) ([7f520cc](https://github.com/phrase/strings-openapi/commit/7f520cc4a7f5deef42b63502e6d4c4631d8ddc85))
+
 ## [2.83.0](https://github.com/phrase/strings-openapi/compare/cli-v2.82.0...cli-v2.83.0) (2026-12-18)
 
 
